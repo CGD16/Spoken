@@ -1,45 +1,39 @@
-import { View, Text, StyleSheet } from "react-native";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Themes } from "@/constants/Colors";
-import { useColorScheme } from "@/hooks/use-color-scheme";
+import NotesList from "@/components/notes/NotesList";
+import TagFilter from "@/components/notes/TagFilter";
+import { useSettings } from "@/context/SettingsContext";
+import { useTagSelection } from "@/hooks/useTagSelection";
+import { hasAllTags } from "@/utils/tags";
 
 export default function TagsScreen() {
   const { t } = useTranslation();
-  const { colorScheme, themeName } = useColorScheme();
+  const { selected, setSelected } = useTagSelection();
+  const { language } = useSettings();
 
-  // Robuste Theme-Auflösung mit Fallback auf Blau
-  const rawTheme =
-    (Themes as any)[themeName]?.[colorScheme ?? "light"] ??
-    Themes.blue[colorScheme ?? "light"];
-
-  const theme = {
-    ...Themes.blue[colorScheme ?? "light"],
-    ...rawTheme,
-  };
+  // Nach einem Sprachwechsel heißen die Tags anders, die Auswahl passt nicht mehr
+  const previousLanguage = useRef(language);
+  useEffect(() => {
+    if (previousLanguage.current === language) return;
+    previousLanguage.current = language;
+    setSelected([]);
+  }, [language, setSelected]);
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
-      <Text style={[styles.title, { color: theme.text }]}>
-        {t("sidebar.tags", "Tags")}
-      </Text>
-      <Text style={[styles.placeholder, { color: theme.textSubtle }]}>
-        {t("tags.comingSoon", "Kommt in einer späteren Version.")}
-      </Text>
-    </View>
+    <NotesList
+      title={t("sidebar.tags")}
+      emptyText={t(selected.length ? "tags.noNotes" : "tags.emptyState")}
+      filter={(note) => hasAllTags(note, selected)}
+      searchPlaceholder={t("search.notesAndTags")}
+      searchResetKey={selected.join()}
+      renderHeader={({ notes, query }) => (
+        <TagFilter
+          notes={notes}
+          query={query}
+          selected={selected}
+          onChange={setSelected}
+        />
+      )}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 24,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: "bold",
-    marginBottom: 12,
-  },
-  placeholder: {
-    fontSize: 14,
-  },
-});

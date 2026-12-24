@@ -1,37 +1,65 @@
-// hooks/useNotes.ts
-import { useCallback, useState } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
-import { supabase } from '@/lib/supabase';
+import { useCallback, useState } from "react";
+import { useFocusEffect } from "expo-router";
+import { useSettings } from "@/context/SettingsContext";
+import * as api from "@/lib/notes";
 import {
-  uploadAudioAndProcessNote,
-  processNote,
-  toggleFavorite as toggleFavoriteApi,
-  deleteNote as deleteNoteApi,
-  updateNoteTitle,
-  updateNoteTags,
-} from '@/lib/notes';
-import type { Note } from '@/types/note';
-import type { NoteMode } from '@/components/ModeActionSheet';
+  getTranslation,
+  localizeNote,
+  mergeTranslations,
+  translateNotes,
+} from "@/lib/translation";
+import type { Note, NoteContent, NoteMode } from "@/types/note";
 
+/** Lädt die Notizen und bietet Aktionen, die die Liste danach aktualisieren. */
 export function useNotes() {
+  const { language } = useSettings();
   const [notes, setNotes] = useState<Note[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [translating, setTranslating] = useState(false);
+  const [translateFailed, setTranslateFailed] = useState(false);
+
+  const translateMissing = useCallback(
+    async (loaded: Note[]) => {
+      setTranslateFailed(false);
+      setTranslating(true);
+      try {
+        await translateNotes(loaded, language, (translations) =>
+          setNotes((prev) =>
+            prev.map((n) => mergeTranslations(n, language, translations)),
+          ),
+        );
+      } catch (err) {
+        console.error("Fehler beim Übersetzen:", err);
+        setTranslateFailed(true);
+      } finally {
+        setTranslating(false);
+      }
+    },
+    [language],
+  );
 
   const loadNotes = useCallback(async () => {
-    const { data } = await supabase
-      .from('notes')
-      .select('*')
-      .order('created_at', { ascending: false });
-    setNotes(data ?? []);
-    setLoading(false);
-    setRefreshing(false);
-  }, []);
+    try {
+      const loaded = await api.fetchNotes();
+      setNotes(loaded);
+      setLoadFailed(false);
+      // Nicht abwarten: Die Originale sind bis dahin schon sichtbar
+      translateMissing(loaded);
+    } catch (err) {
+      console.error("Fehler beim Laden der Notizen:", err);
+      setLoadFailed(true);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, [translateMissing]);
 
   useFocusEffect(
     useCallback(() => {
       loadNotes();
-    }, [loadNotes])
+    }, [loadNotes]),
   );
 
   const refresh = () => {
@@ -39,73 +67,77 @@ export function useNotes() {
     loadNotes();
   };
 
-  const recordAndProcess = async (localUri: string, mode: NoteMode, customInstruction?: string) => {
-    await uploadAudioAndProcessNote(localUri, mode, customInstruction);
-    loadNotes();
-  };
+  // Auch nach einem Fehler neu laden: Die Notiz kann schon angelegt sein,
+  // obwohl die Verarbeitung danach fehlgeschlagen ist.
+  const recordAndProcess = (
+    localUri: string,
+    mode: NoteMode,
+    customInstruction?: string,
+  ) =>
+    api
+      .uploadAudioAndProcessNote(localUri, mode, customInstruction)
+      .finally(loadNotes);
 
-  const reprocess = async (noteId: string, mode: NoteMode, customInstruction?: string) => {
-    await processNote(noteId, mode, customInstruction);
-    loadNotes();
-  };
+  const saveRecording = (localUri: string) =>
+    api.uploadAudioAndCreateNote(localUri).finally(loadNotes);
+
+  const reprocess = (
+    noteId: string,
+    mode: NoteMode,
+    customInstruction?: string,
+  ) => api.processNote(noteId, mode, customInstruction).finally(loadNotes);
 
   const toggleFavorite = async (note: Note) => {
-    const nextState = !note.is_favorite;
-
+    const isFavorite = !note.is_favorite;
     setNotes((prev) =>
-      prev.map((n) => (n.id === note.id ? { ...n, is_favorite: nextState } : n))
+      prev.map((n) =>
+        n.id === note.id ? { ...n, is_favorite: isFavorite } : n,
+      ),
     );
-
     try {
-      const { error } = await supabase
-        .from('notes')
-        .update({ is_favorite: nextState })
-        .eq('id', note.id);
-
-      if (error) throw error;
+      await api.updateNote(note.id, { is_favorite: isFavorite });
     } catch (err) {
-      console.error('Fehler beim Favorisieren:', err);
       loadNotes();
+      throw err;
     }
   };
 
-  const renameTitle = async (noteId: string, title: string) => {
-    await updateNoteTitle(noteId, title);
-    loadNotes();
-  };
-
-  const saveTags = async (noteId: string, tags: string[]) => {
-    await updateNoteTags(noteId, tags);
-    loadNotes();
-  };
-
-  const saveResult = async (noteId: string, text: string) => {
-    await supabase
-      .from('notes')
-      .update({ processed_text: text })
-      .eq('id', noteId);
+  // Geändert wird die Fassung, die gerade zu sehen ist: Übersetzung oder Original
+  const update = async (noteId: string, changes: Partial<NoteContent>) => {
+    const note = notes.find((n) => n.id === noteId);
+    const translation = note && getTranslation(note, language);
+    await api.updateNote(
+      noteId,
+      translation
+        ? {
+            translations: {
+              ...note.translations,
+              [language]: { ...translation, ...changes },
+            },
+          }
+        : changes,
+    );
     loadNotes();
   };
 
   const remove = async (noteId: string) => {
-    await deleteNoteApi(noteId);
+    await api.deleteNote(noteId);
     loadNotes();
   };
 
-  const favoriteNotes = notes.filter((note) => !!note.is_favorite);
-
   return {
-    notes,
-    favoriteNotes,
+    notes: notes.map((note) => localizeNote(note, language)),
+    translating,
+    translateFailed,
     loading,
     refreshing,
+    loadFailed,
     refresh,
+    saveRecording,
     recordAndProcess,
     reprocess,
     toggleFavorite,
-    renameTitle,
-    saveTags,
-    saveResult,
+    update,
     remove,
   };
 }

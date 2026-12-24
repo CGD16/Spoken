@@ -1,45 +1,28 @@
-import { View, Text, StyleSheet } from "react-native";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Themes } from "@/constants/Colors";
-import { useColorScheme } from "@/hooks/use-color-scheme";
+import CategoryFilter from "@/components/notes/CategoryFilter";
+import NotesList from "@/components/notes/NotesList";
+import {
+  matchesSelection,
+  type CategorySelection,
+} from "@/constants/categories";
 
 export default function CategoriesScreen() {
   const { t } = useTranslation();
-  const { colorScheme, themeName } = useColorScheme();
-
-  // Robuste Theme-Auflösung mit Fallback auf Blau
-  const rawTheme =
-    (Themes as any)[themeName]?.[colorScheme ?? "light"] ??
-    Themes.blue[colorScheme ?? "light"];
-
-  const theme = {
-    ...Themes.blue[colorScheme ?? "light"],
-    ...rawTheme,
-  };
+  const [selected, setSelected] = useState<CategorySelection>("todo");
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
-      <Text style={[styles.title, { color: theme.text }]}>
-        {t("sidebar.categories", "Kategorien")}
-      </Text>
-      <Text style={[styles.placeholder, { color: theme.textSubtle }]}>
-        {t("categories.comingSoon", "Kommt in einer späteren Version.")}
-      </Text>
-    </View>
+    <NotesList
+      title={t("sidebar.categories")}
+      emptyText={t("categories.emptyState")}
+      filter={(note) => matchesSelection(note, selected)}
+      renderHeader={({ matches }) => (
+        <CategoryFilter
+          notes={matches}
+          selected={selected}
+          onSelect={setSelected}
+        />
+      )}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 24,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: "bold",
-    marginBottom: 12,
-  },
-  placeholder: {
-    fontSize: 14,
-  },
-});

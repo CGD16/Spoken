@@ -2,6 +2,7 @@
 
 import { GoogleGenAI, Type } from "@google/genai";
 import "dotenv/config";
+import { fileURLToPath } from "url";
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
@@ -127,4 +128,7 @@ async function main() {
   console.log(JSON.stringify(result, null, 2));
 }
 
-main().catch(console.error);
+// Nur bei Direktaufruf, nicht beim Import durch 3-full-pipeline.js
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main().catch(console.error);
+}

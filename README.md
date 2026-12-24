@@ -1,50 +1,54 @@
-# Welcome to your Expo app 👋
+# Spoken
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+App für Sprachnotizen: aufnehmen, automatisch transkribieren (Groq Whisper) und
+mit Gemini umwandeln, zum Beispiel in eine To-Do-Liste oder einen Tagebucheintrag.
+Gebaut mit Expo SDK 54, Expo Router und Supabase.
 
-## Get started
+## Einrichtung
 
-1. Install dependencies
+1. `npm install`
+2. `.env` im Projektordner anlegen:
 
-   ```bash
-   npm install
+   ```
+   EXPO_PUBLIC_SUPABASE_URL=...
+   EXPO_PUBLIC_SUPABASE_ANON_KEY=...
+   # nur für scripts/poc
+   GROQ_API_KEY=...
+   GEMINI_API_KEY=...
    ```
 
-2. Start the app
+3. `npm start`
 
-   ```bash
-   npx expo start
-   ```
+Das Supabase-Projekt braucht die Tabelle `notes` (Änderungen daran liegen in
+`supabase/migrations`), den privaten Storage-Bucket `voice-notes` und die Edge
+Functions `process-note` und `translate-notes` mit den Secrets `GROQ_API_KEY`
+und `GEMINI_API_KEY`.
 
-In the output, you'll find options to open the app in a
+## Login
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+Die Login-Seite ist während der Entwicklung abgeschaltet (`LOGIN_ENABLED` in
+`constants/config.ts`). Die App meldet sich dann anonym an; dafür muss in Supabase
+„Allow anonymous sign-ins“ aktiv sein.
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Befehle
 
-## Get a fresh project
+| Befehl | Zweck |
+| --- | --- |
+| `npm start` | Entwicklungsserver starten |
+| `npm run lint` | Code mit ESLint prüfen |
+| `npm run typecheck` | TypeScript prüfen |
 
-When you're ready, run:
+## Struktur
 
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+| Ordner | Inhalt |
+| --- | --- |
+| `app/` | Seiten (Expo Router); `_layout.tsx` regelt Login-Schutz und Sidebar |
+| `components/notes/` | Notizliste, Karte, Aufnahme, Bearbeitungsdialoge |
+| `components/navigation/` | Sidebar |
+| `components/ui/` | Allgemeine Bausteine |
+| `context/` | Anmeldung (`AuthContext`) und Einstellungen (`SettingsContext`) |
+| `hooks/` | `useNotes`, `useTheme` |
+| `lib/` | Supabase-Client, Notizen-Zugriffe, Übersetzungs-Setup |
+| `locales/` | Texte auf Deutsch und Englisch |
+| `supabase/functions/` | Edge Functions `process-note` und `translate-notes` (Deno) |
+| `scripts/poc/` | Testskripte aus der Prototyp-Phase |

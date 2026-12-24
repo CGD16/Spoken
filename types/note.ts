@@ -1,10 +1,28 @@
-export type Note = {
-  id: string;
-  raw_transcript: string | null;
-  processed_text: string | null;
+export type NoteContent = {
   title: string | null;
+  processed_text: string | null;
   tags: string[] | null;
+};
+
+/** source ist der Stand des Originals, aus dem übersetzt wurde. */
+export type NoteTranslation = NoteContent & { source: NoteContent };
+
+export type Note = NoteContent & {
+  id: string;
+  audio_url: string | null;
+  raw_transcript: string | null;
+  note_type: string | null;
   status: string;
   created_at: string;
   is_favorite: boolean | null;
+  translations?: Record<string, NoteTranslation> | null;
 };
+
+export type NoteMode =
+  | "todo"
+  | "diary"
+  | "idea"
+  | "message"
+  | "style"
+  | "blog"
+  | "custom";

@@ -1,114 +1,131 @@
-// context/SettingsContext.tsx
-import React, { createContext, useContext, useState, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
-  DeviceEventEmitter,
-  useColorScheme as useNativeColorScheme,
-} from "react-native";
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+import { useColorScheme } from "react-native";
+import { Themes } from "@/constants/Colors";
+import i18n from "@/lib/i18n";
+import type { DateFormat, TimeFormat } from "@/utils/formatDate";
 
-// Hier direkt definiert und exportiert, damit Constants unangetastet bleiben kann:
-export type ThemeName = "blue" | "pink" | "green" | "red" | "yellow" | "violet";
-export type ColorSchemeType = "light" | "dark";
+export type ThemeName = keyof typeof Themes;
+export type Language = "de" | "en";
 
-export type DateFormat = "DD.MM.YYYY" | "YYYY-MM-DD" | "MM/DD/YYYY";
-export type TimeFormat = "24h" | "12h";
-
-interface SettingsContextType {
+type Settings = {
+  themeName: ThemeName;
+  /** null = Systemeinstellung übernehmen */
+  darkMode: boolean | null;
+  language: Language;
   dateFormat: DateFormat;
   timeFormat: TimeFormat;
-  language: "de" | "en";
-  isDarkMode: boolean;
-  themeName: ThemeName;
-  setDateFormat: (format: DateFormat) => void;
-  setTimeFormat: (format: TimeFormat) => void;
-  setLanguage: (lang: "de" | "en") => void;
-  setIsDarkMode: (dark: boolean) => void;
-  setThemeName: (name: ThemeName) => void;
-}
+};
+
+type SettingsContextType = Settings & {
+  isDark: boolean;
+  isLoading: boolean;
+  updateSetting: <K extends keyof Settings>(key: K, value: Settings[K]) => void;
+};
+
+const STORAGE_KEYS: Record<keyof Settings, string> = {
+  themeName: "@setting_color_theme",
+  darkMode: "@setting_dark_mode",
+  language: "@setting_language",
+  dateFormat: "@setting_date_format",
+  timeFormat: "@setting_time_format",
+};
+
+const DEFAULTS: Settings = {
+  themeName: "blue",
+  darkMode: null,
+  language: "de",
+  dateFormat: "DD.MM.YYYY",
+  timeFormat: "24h",
+};
 
 const SettingsContext = createContext<SettingsContextType | undefined>(
   undefined,
 );
 
-const THEME_CHANGE_EVENT = "THEME_CHANGE_EVENT";
+function oneOf<T extends string>(
+  value: string | null,
+  allowed: readonly T[],
+  fallback: T,
+): T {
+  return allowed.includes(value as T) ? (value as T) : fallback;
+}
 
-export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({
-  children,
-}) => {
-  const nativeColorScheme = useNativeColorScheme();
+async function loadSettings(): Promise<Settings> {
+  const [themeName, darkMode, language, dateFormat, timeFormat] =
+    await Promise.all(
+      [
+        STORAGE_KEYS.themeName,
+        STORAGE_KEYS.darkMode,
+        STORAGE_KEYS.language,
+        STORAGE_KEYS.dateFormat,
+        STORAGE_KEYS.timeFormat,
+      ].map((key) => AsyncStorage.getItem(key)),
+    );
 
-  const [dateFormat, setDateFormatState] = useState<DateFormat>("DD.MM.YYYY");
-  const [timeFormat, setTimeFormatState] = useState<TimeFormat>("24h");
-  const [language, setLanguageState] = useState<"de" | "en">("de");
-  const [isDarkMode, setIsDarkModeState] = useState(
-    nativeColorScheme === "dark",
-  );
-  const [themeName, setThemeNameState] = useState<ThemeName>("blue");
+  return {
+    themeName: oneOf(
+      themeName,
+      Object.keys(Themes) as ThemeName[],
+      DEFAULTS.themeName,
+    ),
+    darkMode: darkMode === null ? null : darkMode === "true",
+    language: oneOf(language, ["de", "en"], DEFAULTS.language),
+    dateFormat: oneOf(
+      dateFormat,
+      ["DD.MM.YYYY", "YYYY-MM-DD", "MM/DD/YYYY"],
+      DEFAULTS.dateFormat,
+    ),
+    timeFormat: oneOf(timeFormat, ["24h", "12h"], DEFAULTS.timeFormat),
+  };
+}
+
+export function SettingsProvider({ children }: { children: ReactNode }) {
+  const systemScheme = useColorScheme();
+  const [settings, setSettings] = useState<Settings>(DEFAULTS);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    (async () => {
-      const savedDate = await AsyncStorage.getItem("@setting_date_format");
-      const savedTime = await AsyncStorage.getItem("@setting_time_format");
-      const savedLang = await AsyncStorage.getItem("@setting_language");
-      const savedDark = await AsyncStorage.getItem("@setting_dark_mode");
-      const savedTheme = await AsyncStorage.getItem("@setting_theme_name");
-
-      if (savedDate) setDateFormatState(savedDate as DateFormat);
-      if (savedTime) setTimeFormatState(savedTime as TimeFormat);
-      if (savedLang) setLanguageState(savedLang as "de" | "en");
-      if (savedDark !== null) setIsDarkModeState(JSON.parse(savedDark));
-      if (savedTheme) setThemeNameState(savedTheme as ThemeName);
-    })();
+    loadSettings()
+      .then(async (loaded) => {
+        await i18n.changeLanguage(loaded.language);
+        setSettings(loaded);
+      })
+      .catch((err) =>
+        console.error("Fehler beim Laden der Einstellungen:", err),
+      )
+      .finally(() => setIsLoading(false));
   }, []);
 
-  const setDateFormat = (format: DateFormat) => {
-    setDateFormatState(format);
-    AsyncStorage.setItem("@setting_date_format", format);
-  };
-
-  const setTimeFormat = (format: TimeFormat) => {
-    setTimeFormatState(format);
-    AsyncStorage.setItem("@setting_time_format", format);
-  };
-
-  const setLanguage = (lang: "de" | "en") => {
-    setLanguageState(lang);
-    AsyncStorage.setItem("@setting_language", lang);
-  };
-
-  const setIsDarkMode = (dark: boolean) => {
-    setIsDarkModeState(dark);
-    AsyncStorage.setItem("@setting_dark_mode", JSON.stringify(dark));
-    DeviceEventEmitter.emit(THEME_CHANGE_EVENT);
-  };
-
-  const setThemeName = (name: ThemeName) => {
-    setThemeNameState(name);
-    AsyncStorage.setItem("@setting_theme_name", name);
-    DeviceEventEmitter.emit(THEME_CHANGE_EVENT);
+  const updateSetting: SettingsContextType["updateSetting"] = (key, value) => {
+    setSettings((prev) => ({ ...prev, [key]: value }));
+    if (key === "language") i18n.changeLanguage(value as Language);
+    AsyncStorage.setItem(STORAGE_KEYS[key], String(value)).catch((err) =>
+      console.error("Fehler beim Speichern der Einstellung:", err),
+    );
   };
 
   return (
     <SettingsContext.Provider
       value={{
-        dateFormat,
-        timeFormat,
-        language,
-        isDarkMode,
-        themeName,
-        setDateFormat,
-        setTimeFormat,
-        setLanguage,
-        setIsDarkMode,
-        setThemeName,
+        ...settings,
+        isDark: settings.darkMode ?? systemScheme === "dark",
+        isLoading,
+        updateSetting,
       }}
     >
       {children}
     </SettingsContext.Provider>
   );
-};
+}
 
-export const useSettings = () => {
+export function useSettings() {
   const context = useContext(SettingsContext);
   if (!context) {
     throw new Error(
@@ -116,30 +133,4 @@ export const useSettings = () => {
     );
   }
   return context;
-};
-
-// Hook zur Unterstützung für den zentralen use-color-scheme Hook
-export function useColorScheme(): {
-  colorScheme: ColorSchemeType;
-  themeName: ThemeName;
-  setTheme: (name: ThemeName) => void;
-  setColorScheme: (scheme: ColorSchemeType) => void;
-} {
-  const { isDarkMode, themeName, setThemeName, setIsDarkMode } = useSettings();
-  const [dummy, setDummy] = useState(0);
-
-  useEffect(() => {
-    const sub = DeviceEventEmitter.addListener(THEME_CHANGE_EVENT, () => {
-      setDummy((prev) => prev + 1);
-    });
-    return () => sub.remove();
-  }, []);
-
-  return {
-    colorScheme: isDarkMode ? "dark" : "light",
-    themeName,
-    setTheme: setThemeName,
-    setColorScheme: (scheme: ColorSchemeType) =>
-      setIsDarkMode(scheme === "dark"),
-  };
 }

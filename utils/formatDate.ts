@@ -1,5 +1,5 @@
-// utils/formatDate.ts
-import { DateFormat, TimeFormat } from "@/context/SettingsContext";
+export type DateFormat = "DD.MM.YYYY" | "YYYY-MM-DD" | "MM/DD/YYYY";
+export type TimeFormat = "24h" | "12h";
 
 export function formatDateTime(
   dateInput: string | Date,

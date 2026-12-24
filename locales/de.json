@@ -1,26 +1,81 @@
 {
+  "common": {
+    "comingSoon": "Kommt in einer späteren Version.",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "back": "Zurück"
+  },
+  "errors": {
+    "load": "Notizen konnten nicht geladen werden. Tippe, um es erneut zu versuchen.",
+    "process": "Die Notiz konnte nicht verarbeitet werden.",
+    "save": "Die Änderung konnte nicht gespeichert werden.",
+    "delete": "Die Notiz konnte nicht gelöscht werden.",
+    "record": "Die Aufnahme ist fehlgeschlagen.",
+    "micPermission": "Bitte erlaube den Mikrofonzugriff, um aufzunehmen.",
+    "translate": "Die Notizen konnten nicht übersetzt werden. Tippe, um es erneut zu versuchen."
+  },
+  "login": {
+    "loginTitle": "Bei Spoken einloggen",
+    "signupTitle": "Konto erstellen",
+    "email": "deine@email.com",
+    "password": "Passwort (mind. 6 Zeichen)",
+    "loginButton": "Einloggen",
+    "wait": "Bitte warten...",
+    "toSignup": "Noch kein Konto? Registrieren",
+    "toLogin": "Schon ein Konto? Einloggen",
+    "confirmMail": "Fast fertig! Bestätige einmalig deine E-Mail-Adresse (Link in der Mail antippen), danach kannst du dich hier mit E-Mail + Passwort einloggen.",
+    "backToLogin": "Zurück zum Login",
+    "networkError": "Der Server ist nicht erreichbar. Bitte versuche es später erneut."
+  },
+  "edit": {
+    "title": "Titel bearbeiten",
+    "titlePlaceholder": "Titel eingeben...",
+    "tags": "Tags bearbeiten",
+    "newTag": "Neuer Tag...",
+    "noTags": "Keine Tags",
+    "result": "Ergebnis bearbeiten",
+    "resultPlaceholder": "Ergebnis-Text eingeben..."
+  },
+  "modes": {
+    "todo": "To-Do-Liste",
+    "diary": "Tagebucheintrag",
+    "idea": "Ideen-Notiz",
+    "message": "Nachrichten-Entwurf",
+    "style": "Stil verbessern",
+    "blog": "Blogartikel-Entwurf",
+    "custom": "Eigener Modus",
+    "customTitle": "Was soll damit gemacht werden?",
+    "customPlaceholder": "z.B. Fasse als Haiku zusammen",
+    "apply": "Anwenden",
+    "original": "Original",
+    "keepOriginal": "Ohne Umwandlung speichern",
+    "all": "Alle"
+  },
   "notes": {
-    "emptyState": "Noch keine Notizen - tippe unten auf 🎤"
-  },
-  "categories": {
-    "comingSoon": "Kommt in einer späteren Version."
-  },
-  "tags": {
-    "comingSoon": "Kommt in einer späteren Version."
+    "emptyState": "Noch keine Notizen - tippe unten auf 🎤",
+    "untitled": "Unbenannte Notiz",
+    "notProcessed": "Noch nicht verarbeitet",
+    "notFound": "Notiz nicht gefunden.",
+    "loadError": "Notiz konnte nicht geladen werden.",
+    "result": "Ergebnis",
+    "transcript": "Original-Transkript",
+    "deleteTitle": "Notiz löschen?",
+    "deleteMessage": "Möchtest du diese Notiz wirklich löschen?",
+    "status": {
+      "recorded": "Aufgenommen",
+      "done": "Fertig"
+    },
+    "translating": "Notizen werden übersetzt..."
   },
   "favorites": {
-    "emptyState": "Noch keine Favoriten vorhanden. Markiere Notizen mit dem Stern"
+    "emptyState": "Noch keine Favoriten vorhanden. Markiere Notizen mit dem Stern ⭐"
   },
-  "trash": {
-    "comingSoon": "Kommt in einer späteren Version."
-  },
-
   "sidebar": {
     "notes": "Notizen",
     "categories": "Kategorien",
     "tags": "Tags",
     "favorites": "Favoriten",
-    "search": "Suche",
     "trash": "Papierkorb",
     "settings": "Einstellungen"
   },
@@ -57,5 +112,20 @@
       "24h": "24-Stunden (11:14)",
       "12h": "12-Stunden (11:14 AM)"
     }
+  },
+  "categories": {
+    "emptyState": "Keine Notizen in dieser Kategorie."
+  },
+  "tags": {
+    "more": "{{number}} weitere",
+    "less": "Weniger anzeigen",
+    "emptyState": "Noch keine Notizen mit Tags vorhanden.",
+    "noNotes": "Keine Notizen mit diesen Tags."
+  },
+  "search": {
+    "notes": "Notizen durchsuchen...",
+    "notesAndTags": "Notizen oder Tags suchen...",
+    "noResults": "Keine Notizen zu dieser Suche gefunden.",
+    "clear": "Suche leeren"
   }
 }

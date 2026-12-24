@@ -1,60 +1,56 @@
-import "@/lib/i18n";
+import "react-native-reanimated";
 
-import { View, useWindowDimensions, ActivityIndicator } from "react-native";
-import { Slot, usePathname, useRouter } from "expo-router";
+import {
+  DarkTheme,
+  DefaultTheme,
+  ThemeProvider,
+} from "@react-navigation/native";
+import { Stack, usePathname, useRouter, type Href } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useTranslation } from "react-i18next";
-import SidebarNavigation from "@/components/SidebarNavigation";
-import { AuthProvider, useAuth } from "@/lib/auth-context";
-import { Themes } from "@/constants/Colors";
-import { useColorScheme } from "@/hooks/use-color-scheme";
+import {
+  ActivityIndicator,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import SidebarNavigation from "@/components/navigation/SidebarNavigation";
+import { LOGIN_ENABLED } from "@/constants/config";
+import { AuthProvider, useAuth } from "@/context/AuthContext";
+import { SettingsProvider, useSettings } from "@/context/SettingsContext";
+import { useTheme } from "@/hooks/useTheme";
+import type { TabKey } from "@/types/navigation";
 
-type TabKey =
-  | "notes"
-  | "categories"
-  | "tags"
-  | "favorites"
-  | "search"
-  | "settings"
-  | "trash";
+export const unstable_settings = {
+  anchor: "(tabs)",
+};
 
-const TAB_TO_PATH: Record<TabKey, string> = {
+const TAB_TO_PATH = {
   notes: "/",
   categories: "/categories",
   tags: "/tags",
   favorites: "/favorites",
-  search: "/search",
   settings: "/settings",
   trash: "/trash",
-};
+} as const satisfies Record<TabKey, Href>;
 
-const PATH_TO_TAB: Record<string, TabKey> = {
-  "/": "notes",
-  "/categories": "categories",
-  "/tags": "tags",
-  "/favorites": "favorites",
-  "/search": "search",
-  "/settings": "settings",
-  "/trash": "trash",
-};
+function getActiveTab(pathname: string): TabKey {
+  const match = (Object.keys(TAB_TO_PATH) as TabKey[]).find(
+    (tab) => TAB_TO_PATH[tab] === pathname,
+  );
+  return match ?? "notes";
+}
 
 function MainLayout() {
   const router = useRouter();
   const pathname = usePathname();
   const { width } = useWindowDimensions();
-  const isWide = width >= 768;
+  const insets = useSafeAreaInsets();
+  const { theme, isDark } = useTheme();
+  const { isLoading: settingsLoading } = useSettings();
+  const { session, isLoading: authLoading } = useAuth();
 
-  const { i18n } = useTranslation();
-  const { colorScheme, themeName, isDark } = useColorScheme();
-
-  const theme = ((Themes as any)[themeName] ?? Themes.blue)[
-    colorScheme ?? "light"
-  ];
-
-  const { isLoading } = useAuth();
-  const activeTab = PATH_TO_TAB[pathname] ?? "notes";
-
-  if (isLoading) {
+  if (authLoading || settingsLoading) {
     return (
       <View style={[styles.center, { backgroundColor: theme.background }]}>
         <ActivityIndicator size="large" color={theme.primary} />
@@ -62,34 +58,71 @@ function MainLayout() {
     );
   }
 
+  const canUseApp = !LOGIN_ENABLED || !!session;
+
+  const openTab = (tab: TabKey) => {
+    // Offene Detailseiten schließen, damit sich der Stack nicht aufbläht
+    if (router.canDismiss()) router.dismissAll();
+    router.navigate(TAB_TO_PATH[tab]);
+  };
+
+  const navigationTheme = isDark ? DarkTheme : DefaultTheme;
+
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
-      <SidebarNavigation
-        activeTab={activeTab}
-        onTabChange={(tab) => router.push(TAB_TO_PATH[tab] as any)}
-        defaultCollapsed={!isWide}
-      />
+    <ThemeProvider
+      value={{
+        ...navigationTheme,
+        colors: { ...navigationTheme.colors, background: theme.background },
+      }}
+    >
       <View
-        key={i18n.language}
-        style={[styles.content, { backgroundColor: theme.background }]}
+        style={[
+          styles.container,
+          {
+            backgroundColor: theme.background,
+            paddingTop: insets.top,
+            paddingBottom: insets.bottom,
+            paddingLeft: insets.left,
+            paddingRight: insets.right,
+          },
+        ]}
       >
-        <Slot />
+        {canUseApp && (
+          <SidebarNavigation
+            activeTab={getActiveTab(pathname)}
+            onTabChange={openTab}
+            defaultCollapsed={width < 768}
+          />
+        )}
+        <View style={styles.content}>
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Protected guard={canUseApp}>
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="note/[id]" />
+            </Stack.Protected>
+            <Stack.Protected guard={!canUseApp}>
+              <Stack.Screen name="login" />
+            </Stack.Protected>
+          </Stack>
+        </View>
       </View>
       <StatusBar style={isDark ? "light" : "dark"} />
-    </View>
+    </ThemeProvider>
   );
 }
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <MainLayout />
-    </AuthProvider>
+    <SettingsProvider>
+      <AuthProvider>
+        <MainLayout />
+      </AuthProvider>
+    </SettingsProvider>
   );
 }
 
-const styles = {
+const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
   container: { flex: 1, flexDirection: "row" },
   content: { flex: 1 },
-} as const;
+});

@@ -1,32 +1,88 @@
 {
+  "common": {
+    "comingSoon": "Coming in a future release.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "back": "Back"
+  },
+  "errors": {
+    "load": "Could not load notes. Tap to try again.",
+    "process": "The note could not be processed.",
+    "save": "The change could not be saved.",
+    "delete": "The note could not be deleted.",
+    "record": "Recording failed.",
+    "micPermission": "Please allow microphone access to record.",
+    "translate": "Could not translate the notes. Tap to try again."
+  },
+  "login": {
+    "loginTitle": "Log in to Spoken",
+    "signupTitle": "Create account",
+    "email": "you@email.com",
+    "password": "Password (min. 6 characters)",
+    "loginButton": "Log in",
+    "wait": "Please wait...",
+    "toSignup": "No account yet? Sign up",
+    "toLogin": "Already have an account? Log in",
+    "confirmMail": "Almost done! Confirm your email address once (tap the link in the email), then log in here with your email and password.",
+    "backToLogin": "Back to login",
+    "networkError": "The server cannot be reached. Please try again later."
+  },
+  "edit": {
+    "title": "Edit title",
+    "titlePlaceholder": "Enter title...",
+    "tags": "Edit tags",
+    "newTag": "New tag...",
+    "noTags": "No tags",
+    "result": "Edit result",
+    "resultPlaceholder": "Enter result text..."
+  },
+  "modes": {
+    "todo": "To-do list",
+    "diary": "Diary entry",
+    "idea": "Idea note",
+    "message": "Message draft",
+    "style": "Improve style",
+    "blog": "Blog post draft",
+    "custom": "Custom mode",
+    "customTitle": "What should be done with it?",
+    "customPlaceholder": "e.g. Summarize as a haiku",
+    "apply": "Apply",
+    "original": "Original",
+    "keepOriginal": "Save without converting",
+    "all": "All"
+  },
   "notes": {
-    "emptyState": "No notes yet - tap 🎤 below"
-  },
-  "categories": {
-    "comingSoon": "Coming in a future release."
-  },
-  "tags": {
-    "comingSoon": "Coming in a future release."
+    "emptyState": "No notes yet - tap 🎤 below",
+    "untitled": "Untitled note",
+    "notProcessed": "Not processed yet",
+    "notFound": "Note not found.",
+    "loadError": "Could not load note.",
+    "result": "Result",
+    "transcript": "Original transcript",
+    "deleteTitle": "Delete note?",
+    "deleteMessage": "Do you really want to delete this note?",
+    "status": {
+      "recorded": "Recorded",
+      "done": "Done"
+    },
+    "translating": "Translating notes..."
   },
   "favorites": {
     "emptyState": "No favorites yet. Star a note to add it here ⭐"
-  },
-  "trash": {
-    "comingSoon": "Coming in a future release."
   },
   "sidebar": {
     "notes": "Notes",
     "categories": "Categories",
     "tags": "Tags",
     "favorites": "Favorites",
-    "search": "Search",
     "trash": "Trash",
     "settings": "Settings"
   },
   "recorder": {
     "record": "Record",
     "recording": "Recording..."
-  },  
+  },
   "settings": {
     "title": "Settings",
     "appearance": "Appearance",
@@ -56,5 +112,20 @@
       "24h": "24-Hour (11:14)",
       "12h": "12-Hour (11:14 AM)"
     }
+  },
+  "categories": {
+    "emptyState": "No notes in this category."
+  },
+  "tags": {
+    "more": "{{number}} more",
+    "less": "Show less",
+    "emptyState": "No tagged notes yet.",
+    "noNotes": "No notes with these tags."
+  },
+  "search": {
+    "notes": "Search notes...",
+    "notesAndTags": "Search notes or tags...",
+    "noResults": "No notes match your search.",
+    "clear": "Clear search"
   }
 }

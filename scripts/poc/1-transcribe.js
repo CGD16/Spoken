@@ -33,6 +33,7 @@ async function main() {
   console.log(text);
 }
 
-main().catch(console.error);
+// Nur bei Direktaufruf, nicht beim Import durch 3-full-pipeline.js
+if (process.argv[1] === __filename) main().catch(console.error);
 
 export { transcribe };
