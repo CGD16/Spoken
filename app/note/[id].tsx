@@ -101,7 +101,13 @@ export default function NoteDetailScreen() {
         </Text>
       ) : (
         <>
-          <AudioPlayer uri={audioUrl} />
+          {note.audio_url ? (
+            <AudioPlayer uri={audioUrl} />
+          ) : (
+            <Text style={[styles.meta, { color: theme.textMuted }]}>
+              {t("notes.audioDeleted")}
+            </Text>
+          )}
           <Text style={[styles.title, { color: theme.text }]}>
             {note.title ?? t("notes.untitled")}
           </Text>

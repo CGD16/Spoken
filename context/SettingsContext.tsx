@@ -7,8 +7,15 @@ import {
   type ReactNode,
 } from "react";
 import { useColorScheme } from "react-native";
+import { NOTE_MODES } from "@/constants/categories";
 import { Themes } from "@/constants/Colors";
 import i18n from "@/lib/i18n";
+import type {
+  DefaultMode,
+  RecordingLanguage,
+  Template,
+  TrashRetention,
+} from "@/types/settings";
 import type { DateFormat, TimeFormat } from "@/utils/formatDate";
 
 export type ThemeName = keyof typeof Themes;
@@ -21,6 +28,12 @@ type Settings = {
   language: Language;
   dateFormat: DateFormat;
   timeFormat: TimeFormat;
+  recordingLanguage: RecordingLanguage;
+  defaultMode: DefaultMode;
+  templates: Template[];
+  trashRetention: TrashRetention;
+  /** Aufnahme nach erfolgreicher Umwandlung löschen */
+  deleteAudio: boolean;
 };
 
 type SettingsContextType = Settings & {
@@ -35,6 +48,11 @@ const STORAGE_KEYS: Record<keyof Settings, string> = {
   language: "@setting_language",
   dateFormat: "@setting_date_format",
   timeFormat: "@setting_time_format",
+  recordingLanguage: "@setting_recording_language",
+  defaultMode: "@setting_default_mode",
+  templates: "@setting_templates",
+  trashRetention: "@setting_trash_retention",
+  deleteAudio: "@setting_delete_audio",
 };
 
 const DEFAULTS: Settings = {
@@ -43,6 +61,11 @@ const DEFAULTS: Settings = {
   language: "de",
   dateFormat: "DD.MM.YYYY",
   timeFormat: "24h",
+  recordingLanguage: "de",
+  defaultMode: "ask",
+  templates: [],
+  trashRetention: "30",
+  deleteAudio: false,
 };
 
 const SettingsContext = createContext<SettingsContextType | undefined>(
@@ -57,32 +80,62 @@ function oneOf<T extends string>(
   return allowed.includes(value as T) ? (value as T) : fallback;
 }
 
-async function loadSettings(): Promise<Settings> {
-  const [themeName, darkMode, language, dateFormat, timeFormat] =
-    await Promise.all(
-      [
-        STORAGE_KEYS.themeName,
-        STORAGE_KEYS.darkMode,
-        STORAGE_KEYS.language,
-        STORAGE_KEYS.dateFormat,
-        STORAGE_KEYS.timeFormat,
-      ].map((key) => AsyncStorage.getItem(key)),
-    );
+function parseTemplates(value: string | null): Template[] {
+  try {
+    const parsed = JSON.parse(value ?? "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+const DEFAULT_MODES: DefaultMode[] = [
+  "ask",
+  "original",
+  ...NOTE_MODES.filter((mode) => mode !== "custom"),
+];
+
+export async function loadSettings(): Promise<Settings> {
+  const keys = Object.keys(STORAGE_KEYS) as (keyof Settings)[];
+  const values = await Promise.all(
+    keys.map((key) => AsyncStorage.getItem(STORAGE_KEYS[key])),
+  );
+  const raw = Object.fromEntries(
+    keys.map((key, i) => [key, values[i]]),
+  ) as Record<keyof Settings, string | null>;
 
   return {
     themeName: oneOf(
-      themeName,
+      raw.themeName,
       Object.keys(Themes) as ThemeName[],
       DEFAULTS.themeName,
     ),
-    darkMode: darkMode === null ? null : darkMode === "true",
-    language: oneOf(language, ["de", "en"], DEFAULTS.language),
+    darkMode:
+      raw.darkMode === "true" ? true : raw.darkMode === "false" ? false : null,
+    language: oneOf(raw.language, ["de", "en"], DEFAULTS.language),
     dateFormat: oneOf(
-      dateFormat,
+      raw.dateFormat,
       ["DD.MM.YYYY", "YYYY-MM-DD", "MM/DD/YYYY"],
       DEFAULTS.dateFormat,
     ),
-    timeFormat: oneOf(timeFormat, ["24h", "12h"], DEFAULTS.timeFormat),
+    timeFormat: oneOf(raw.timeFormat, ["24h", "12h"], DEFAULTS.timeFormat),
+    recordingLanguage: oneOf(
+      raw.recordingLanguage,
+      ["de", "en", "auto"],
+      DEFAULTS.recordingLanguage,
+    ),
+    defaultMode: oneOf(
+      raw.defaultMode,
+      DEFAULT_MODES,
+      DEFAULTS.defaultMode,
+    ),
+    templates: parseTemplates(raw.templates),
+    trashRetention: oneOf(
+      raw.trashRetention,
+      ["7", "30", "90", "never"],
+      DEFAULTS.trashRetention,
+    ),
+    deleteAudio: raw.deleteAudio === "true",
   };
 }
 
@@ -106,7 +159,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const updateSetting: SettingsContextType["updateSetting"] = (key, value) => {
     setSettings((prev) => ({ ...prev, [key]: value }));
     if (key === "language") i18n.changeLanguage(value as Language);
-    AsyncStorage.setItem(STORAGE_KEYS[key], String(value)).catch((err) =>
+    const stored = typeof value === "object" ? JSON.stringify(value) : String(value);
+    AsyncStorage.setItem(STORAGE_KEYS[key], stored).catch((err) =>
       console.error("Fehler beim Speichern der Einstellung:", err),
     );
   };

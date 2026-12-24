@@ -2,18 +2,51 @@ import { supabase } from './supabase';
 import * as FileSystem from 'expo-file-system/legacy';
 import { Platform } from 'react-native';
 import type { Note, NoteMode } from '@/types/note';
+import type { RecordingLanguage, TrashRetention } from '@/types/settings';
+import { findExpired } from '@/utils/trash';
 
 export type NoteChanges = Partial<
-  Pick<Note, 'title' | 'tags' | 'processed_text' | 'is_favorite' | 'note_type' | 'translations'>
+  Pick<
+    Note,
+    | 'title'
+    | 'tags'
+    | 'processed_text'
+    | 'is_favorite'
+    | 'note_type'
+    | 'translations'
+    | 'audio_url'
+    | 'deleted_at'
+    | 'template_id'
+  >
 >;
 
+const PAGE_SIZE = 1000;
+
+// Supabase liefert höchstens 1000 Zeilen pro Anfrage
+async function fetchAllNotes(): Promise<Note[]> {
+  const notes: Note[] = [];
+  while (true) {
+    const { data, error } = await supabase
+      .from('notes')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(notes.length, notes.length + PAGE_SIZE - 1);
+    if (error) throw error;
+    notes.push(...data);
+    if (data.length < PAGE_SIZE) return notes;
+  }
+}
+
 export async function fetchNotes(): Promise<Note[]> {
-  const { data, error } = await supabase
-    .from('notes')
-    .select('*')
-    .order('created_at', { ascending: false });
-  if (error) throw error;
-  return data;
+  return (await fetchAllNotes()).filter((note) => !note.deleted_at);
+}
+
+/** Notizen im Papierkorb, zuletzt gelöschte zuerst */
+export async function fetchTrash(): Promise<Note[]> {
+  return (await fetchAllNotes())
+    .filter((note) => note.deleted_at)
+    .sort((a, b) => Date.parse(b.deleted_at!) - Date.parse(a.deleted_at!));
 }
 
 export async function fetchNote(noteId: string): Promise<Note | null> {
@@ -67,29 +100,39 @@ export async function uploadAudioAndCreateNote(localUri: string) {
   return noteData;
 }
 
-export async function uploadAudioAndProcessNote(
-  localUri: string,
-  mode: NoteMode,
-  customInstruction?: string
-) {
-  const note = await uploadAudioAndCreateNote(localUri);
-  return processNote(note.id, mode, customInstruction);
-}
+export type ProcessOptions = {
+  mode: NoteMode;
+  customInstruction?: string;
+  language: RecordingLanguage;
+  /** null entfernt die bisherige Vorlage, undefined ändert nichts */
+  templateId?: string | null;
+};
 
 // Verarbeitet eine schon hochgeladene Notiz, auch erneut mit einem anderen Modus
 export async function processNote(
   noteId: string,
-  mode: NoteMode,
-  customInstruction?: string
+  { templateId, ...options }: ProcessOptions,
 ) {
-  const { data, error } = await supabase.functions.invoke('process-note', {
-    body: { noteId, mode, customInstruction },
+  const { error } = await supabase.functions.invoke('process-note', {
+    body: { noteId, ...options },
   });
   if (error) throw error;
   // Die Edge Function speichert den von der KI vermuteten Typ. Für die
   // Kategorien zählt aber der Modus, den der User gewählt hat.
-  await updateNote(noteId, { note_type: mode });
-  return data.result;
+  await updateNote(noteId, { note_type: options.mode, template_id: templateId });
+}
+
+/** Löscht nur die Aufnahme. Ohne Transkript bleibt sie, sonst wäre alles weg. */
+export async function deleteAudio(noteId: string) {
+  const note = await fetchNote(noteId);
+  if (!note?.audio_url || !note.raw_transcript?.trim()) return;
+  const { data: removed, error } = await supabase.storage
+    .from('voice-notes')
+    .remove([note.audio_url]);
+  if (error) throw error;
+  // Ohne Löschrecht meldet Supabase keinen Fehler, sondern eine leere Liste
+  if (removed.length === 0) throw new Error('Aufnahme wurde nicht gelöscht');
+  await updateNote(noteId, { audio_url: null });
 }
 
 // Erzeugt eine zeitlich begrenzte, abspielbare URL für eine private Audio-Datei
@@ -106,20 +149,34 @@ export async function updateNote(noteId: string, changes: NoteChanges) {
   if (error) throw error;
 }
 
-export async function deleteNote(noteId: string) {
-  const { data: note, error: fetchError } = await supabase
-    .from('notes')
-    .select('audio_url')
-    .eq('id', noteId)
-    .single();
-  if (fetchError) throw fetchError;
+export const trashNote = (noteId: string) =>
+  updateNote(noteId, { deleted_at: new Date().toISOString() });
 
-  if (note?.audio_url) {
-    await supabase.storage.from('voice-notes').remove([note.audio_url]);
+export const restoreNote = (noteId: string) => updateNote(noteId, { deleted_at: null });
+
+const DELETE_BATCH = 100;
+
+/** Löscht Notizen samt Aufnahmen endgültig. */
+export async function deleteNotes(notes: Note[]) {
+  for (let i = 0; i < notes.length; i += DELETE_BATCH) {
+    const batch = notes.slice(i, i + DELETE_BATCH);
+    const files = batch.flatMap((note) => note.audio_url ?? []);
+    if (files.length > 0) {
+      const { error } = await supabase.storage.from('voice-notes').remove(files);
+      if (error) throw error;
+    }
+    const { error } = await supabase
+      .from('notes')
+      .delete()
+      .in('id', batch.map((note) => note.id));
+    if (error) throw error;
   }
+}
 
-  const { error } = await supabase.from('notes').delete().eq('id', noteId);
-  if (error) throw error;
+/** Leert alles aus dem Papierkorb, was länger als die Frist darin liegt. */
+export async function purgeTrash(retention: TrashRetention) {
+  if (retention === 'never') return;
+  await deleteNotes(findExpired(await fetchTrash(), Number(retention)));
 }
 
 // Hilfsfunktion: Base64 zu ArrayBuffer (nur für den nativen Pfad benötigt)

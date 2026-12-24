@@ -20,9 +20,11 @@ import RecordButton, {
 } from "@/components/notes/RecordButton";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import SearchField from "@/components/ui/SearchField";
+import { useSettings } from "@/context/SettingsContext";
 import { useNotes } from "@/hooks/useNotes";
 import { useTheme } from "@/hooks/useTheme";
 import type { Note, NoteMode } from "@/types/note";
+import type { Template } from "@/types/settings";
 import { matchesQuery } from "@/utils/search";
 
 type HeaderInfo = {
@@ -44,6 +46,8 @@ type Props = {
   /** Ändert sich dieser Wert, wird das Suchfeld geleert */
   searchResetKey?: string;
   showRecorder?: boolean;
+  /** Neue Aufnahmen sofort mit dieser Vorlage umwandeln */
+  recordTemplate?: Template;
 };
 
 /** Was nach der Modus-Auswahl verarbeitet wird: neue Aufnahme oder Notiz */
@@ -51,7 +55,7 @@ type PendingSource = { uri: string } | { noteId: string };
 
 type EditStep = "menu" | "title" | "tags" | "result" | "delete";
 
-type ErrorKey = "process" | "save" | "delete" | RecordError;
+type ErrorKey = "process" | "save" | "delete" | "deleteAudio" | RecordError;
 
 export default function NotesList({
   title,
@@ -61,6 +65,7 @@ export default function NotesList({
   searchPlaceholder,
   searchResetKey,
   showRecorder = false,
+  recordTemplate,
 }: Props) {
   const router = useRouter();
   const { t } = useTranslation();
@@ -74,13 +79,21 @@ export default function NotesList({
     translateFailed,
     refresh,
     saveRecording,
-    recordAndProcess,
-    reprocess,
+    process,
+    deleteAudio,
     toggleFavorite,
     update,
     remove,
   } = useNotes();
 
+  const {
+    recordingLanguage,
+    defaultMode,
+    deleteAudio: shouldDeleteAudio,
+  } = useSettings();
+
+  /** Anzahl der Umwandlungen, die gerade laufen */
+  const [processing, setProcessing] = useState(0);
   const [pending, setPending] = useState<PendingSource | null>(null);
   const [sheetVisible, setSheetVisible] = useState(false);
   const [editNote, setEditNote] = useState<Note | null>(null);
@@ -120,14 +133,53 @@ export default function NotesList({
     setSheetVisible(true);
   };
 
-  const handleModeSelected = (mode: NoteMode, customInstruction?: string) => {
+  const convert = async (
+    source: PendingSource,
+    mode: NoteMode,
+    customInstruction?: string,
+    templateId?: string,
+  ) => {
+    const previousTemplate =
+      "noteId" in source &&
+      notes.find((note) => note.id === source.noteId)?.template_id;
+    setProcessing((count) => count + 1);
+    let noteId = "";
+    const processed = await run("process", async () => {
+      noteId =
+        "uri" in source ? await saveRecording(source.uri) : source.noteId;
+      await process(noteId, {
+        mode,
+        customInstruction,
+        language: recordingLanguage,
+        templateId: templateId ?? (previousTemplate ? null : undefined),
+      });
+    });
+    setProcessing((count) => count - 1);
+    if (processed && shouldDeleteAudio) {
+      run("deleteAudio", () => deleteAudio(noteId));
+    }
+  };
+
+  const handleModeSelected = (
+    mode: NoteMode,
+    customInstruction?: string,
+    templateId?: string,
+  ) => {
     setSheetVisible(false);
-    if (!pending) return;
-    run("process", () =>
-      "uri" in pending
-        ? recordAndProcess(pending.uri, mode, customInstruction)
-        : reprocess(pending.noteId, mode, customInstruction),
-    );
+    if (pending) convert(pending, mode, customInstruction, templateId);
+  };
+
+  const handleRecorded = (uri: string) => {
+    if (recordTemplate) {
+      convert({ uri }, "custom", recordTemplate.instruction, recordTemplate.id);
+      return;
+    }
+    if (defaultMode === "original") {
+      run("save", () => saveRecording(uri));
+      return;
+    }
+    if (defaultMode === "ask") openModeSheet({ uri });
+    else convert({ uri }, defaultMode);
   };
 
   // Ohne Modus-Auswahl bleibt eine neue Aufnahme als Original erhalten
@@ -185,11 +237,11 @@ export default function NotesList({
         </Pressable>
       )}
 
-      {translating && (
+      {(processing > 0 || translating) && (
         <View style={styles.translating}>
           <ActivityIndicator size="small" color={theme.primary} />
           <Text style={{ color: theme.textMuted }}>
-            {t("notes.translating")}
+            {t(processing > 0 ? "notes.processing" : "notes.translating")}
           </Text>
         </View>
       )}
@@ -208,7 +260,7 @@ export default function NotesList({
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={<>{renderHeader?.({ notes, matches, query })}</>}
         ListEmptyComponent={
-          loadFailed ? null : (
+          loadFailed ? undefined : (
             <Text style={[styles.empty, { color: theme.textSubtle }]}>
               {isSearching ? t("search.noResults") : emptyText}
             </Text>
@@ -231,7 +283,7 @@ export default function NotesList({
       {showRecorder && (
         <View style={styles.recorderContainer}>
           <RecordButton
-            onRecordingComplete={(uri) => openModeSheet({ uri })}
+            onRecordingComplete={handleRecorded}
             onError={setErrorKey}
           />
         </View>

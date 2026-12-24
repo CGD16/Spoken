@@ -3,5 +3,6 @@ export type TabKey =
   | "categories"
   | "tags"
   | "favorites"
+  | "templates"
   | "settings"
   | "trash";

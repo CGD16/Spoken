@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View, Text, Pressable, ScrollView, StyleSheet } from "react-native";
 import { BlurView } from "expo-blur";
 import { Feather } from "@expo/vector-icons";
 import Animated, {
@@ -8,6 +8,8 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
+import TemplateDialog from "@/components/templates/TemplateDialog";
+import { useSettings } from "@/context/SettingsContext";
 import { useTheme } from "@/hooks/useTheme";
 import type { TabKey } from "@/types/navigation";
 
@@ -22,6 +24,7 @@ const MAIN_ITEMS: NavItem[] = [
   { key: "categories", icon: "grid" },
   { key: "tags", icon: "tag" },
   { key: "favorites", icon: "star" },
+  { key: "templates", icon: "bookmark" },
   { key: "trash", icon: "trash-2" },
 ];
 
@@ -32,7 +35,10 @@ const FOOTER_ITEM: NavItem = {
 
 type Props = {
   activeTab: TabKey;
+  /** Auf der Vorlagen-Seite gewählte Vorlage */
+  activeTemplateId?: string;
   onTabChange: (tab: TabKey) => void;
+  onOpenTemplate: (id: string) => void;
   /** Schmaler Bildschirm: startet eingeklappt und legt sich über den Inhalt */
   isNarrow: boolean;
 };
@@ -42,11 +48,16 @@ const COLLAPSED_WIDTH = 70;
 
 export default function SidebarNavigation({
   activeTab,
+  activeTemplateId,
   onTabChange,
+  onOpenTemplate,
   isNarrow,
 }: Props) {
   const { t } = useTranslation();
   const { theme, isDark } = useTheme();
+  const { templates } = useSettings();
+  const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [addingTemplate, setAddingTemplate] = useState(false);
 
   const [collapsed, setCollapsed] = useState(isNarrow);
   const width = useSharedValue(isNarrow ? COLLAPSED_WIDTH : EXPANDED_WIDTH);
@@ -71,6 +82,17 @@ export default function SidebarNavigation({
     onTabChange(tab);
   };
 
+  const openTemplate = (id: string) => {
+    if (isNarrow) setCollapsed(true);
+    onOpenTemplate(id);
+  };
+
+  // Eingeklappt ist kein Platz für die Liste; dann öffnet das Symbol die Seite
+  const pressItem = (tab: TabKey) => {
+    if (tab === "templates" && !collapsed) setTemplatesOpen(!templatesOpen);
+    else selectTab(tab);
+  };
+
   const containerStyle = useAnimatedStyle(() => ({
     width: width.value,
   }));
@@ -80,7 +102,17 @@ export default function SidebarNavigation({
     const isNotesActive = isActive && item.key === "notes";
 
     return (
-      <Pressable key={item.key} onPress={() => selectTab(item.key)}>
+      <Pressable
+        key={item.key}
+        onPress={() => pressItem(item.key)}
+        accessibilityRole="button"
+        accessibilityLabel={t(`sidebar.${item.key}`)}
+        accessibilityState={
+          item.key === "templates" && !collapsed
+            ? { expanded: templatesOpen }
+            : { selected: isActive }
+        }
+      >
         {({ hovered }) => {
           const iconColor = isDark
             ? isActive
@@ -134,12 +166,72 @@ export default function SidebarNavigation({
                   {t(`sidebar.${item.key}`)}
                 </Text>
               )}
+              {!collapsed && item.key === "templates" && (
+                <Feather
+                  name={templatesOpen ? "chevron-down" : "chevron-right"}
+                  size={18}
+                  color={iconColor}
+                  style={styles.chevron}
+                />
+              )}
             </View>
           );
         }}
       </Pressable>
     );
   };
+
+  const renderSubItem = (
+    key: string,
+    icon: NavItem["icon"],
+    label: string,
+    onPress: () => void,
+    isActive = false,
+  ) => (
+    <Pressable
+      key={key}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: isActive }}
+      style={({ hovered }) => [
+        styles.subItem,
+        hovered && { backgroundColor: theme.hoverBg },
+        isActive && { backgroundColor: theme.activeBg },
+      ]}
+    >
+      <Feather
+        name={icon}
+        size={16}
+        color={isActive ? theme.primaryActive : theme.textMuted}
+      />
+      <Text
+        numberOfLines={1}
+        style={[
+          styles.subItemLabel,
+          { color: isActive ? theme.primaryActive : theme.textMuted },
+        ]}
+      >
+        {label}
+      </Text>
+    </Pressable>
+  );
+
+  const templateItems = !collapsed && templatesOpen && (
+    <View key="template-items" style={styles.subItems}>
+      {templates.map(({ id, name }) =>
+        renderSubItem(
+          id,
+          "file-text",
+          name,
+          () => openTemplate(id),
+          activeTab === "templates" && activeTemplateId === id,
+        ),
+      )}
+      {renderSubItem("add", "plus", t("templates.add"), () =>
+        setAddingTemplate(true),
+      )}
+    </View>
+  );
 
   const sidebar = (
     <Animated.View
@@ -166,10 +258,26 @@ export default function SidebarNavigation({
           <Feather name="menu" size={20} color={theme.primary} />
         </Pressable>
 
-        <View style={styles.nav}>{MAIN_ITEMS.map(renderItem)}</View>
+        <ScrollView
+          style={styles.navScroll}
+          contentContainerStyle={styles.nav}
+          showsVerticalScrollIndicator={false}
+        >
+          {MAIN_ITEMS.map((item) =>
+            item.key === "templates"
+              ? [renderItem(item), templateItems]
+              : renderItem(item),
+          )}
+        </ScrollView>
 
         <View style={styles.footer}>{renderItem(FOOTER_ITEM)}</View>
       </View>
+      {addingTemplate && (
+        <TemplateDialog
+          onClose={() => setAddingTemplate(false)}
+          onSaved={({ id }) => openTemplate(id)}
+        />
+      )}
     </Animated.View>
   );
 
@@ -222,6 +330,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 24,
   },
+  navScroll: { flex: 1 },
   nav: {
     gap: 4,
   },
@@ -239,8 +348,19 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "500",
   },
+  chevron: { marginLeft: "auto" },
+  subItems: { gap: 2, paddingLeft: 20 },
+  subItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+  },
+  subItemLabel: { flexShrink: 1, fontSize: 14 },
   footer: {
-    marginTop: "auto",
+    marginTop: 8,
     marginBottom: 16,
   },
 });

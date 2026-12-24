@@ -15,6 +15,12 @@ export type Note = NoteContent & {
   status: string;
   created_at: string;
   is_favorite: boolean | null;
+  /** Sprache der Aufnahme; fehlt bei älteren Notizen (Deutsch) */
+  language?: string | null;
+  /** Eigene Vorlage, mit der die Notiz umgewandelt wurde */
+  template_id?: string | null;
+  /** Gesetzt, wenn die Notiz im Papierkorb liegt */
+  deleted_at?: string | null;
   translations?: Record<string, NoteTranslation> | null;
 };
 

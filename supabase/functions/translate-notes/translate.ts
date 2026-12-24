@@ -7,7 +7,7 @@ export type NoteContent = {
   tags: string[] | null;
 };
 
-export const TARGET_LANGUAGES: Record<string, string> = { en: "Englisch" };
+export const TARGET_LANGUAGES: Record<string, string> = { de: "Deutsch", en: "Englisch" };
 
 const responseSchema = {
   type: "ARRAY",

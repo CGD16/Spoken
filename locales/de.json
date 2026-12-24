@@ -1,6 +1,5 @@
 {
   "common": {
-    "comingSoon": "Kommt in einer späteren Version.",
     "save": "Speichern",
     "cancel": "Abbrechen",
     "delete": "Löschen",
@@ -14,7 +13,8 @@
     "record": "Die Aufnahme ist fehlgeschlagen.",
     "micPermission": "Bitte erlaube den Mikrofonzugriff, um aufzunehmen.",
     "translate": "Die Notizen konnten nicht übersetzt werden. Tippe, um es erneut zu versuchen.",
-    "micMissing": "Es wurde kein Mikrofon gefunden."
+    "micMissing": "Es wurde kein Mikrofon gefunden.",
+    "deleteAudio": "Die Aufnahme konnte nicht gelöscht werden."
   },
   "login": {
     "loginTitle": "Bei Spoken einloggen",
@@ -61,13 +61,15 @@
     "loadError": "Notiz konnte nicht geladen werden.",
     "result": "Ergebnis",
     "transcript": "Original-Transkript",
-    "deleteTitle": "Notiz löschen?",
-    "deleteMessage": "Möchtest du diese Notiz wirklich löschen?",
+    "deleteTitle": "In den Papierkorb verschieben?",
+    "deleteMessage": "Du kannst die Notiz im Papierkorb wiederherstellen.",
     "status": {
       "recorded": "Aufgenommen",
       "done": "Fertig"
     },
-    "translating": "Notizen werden übersetzt..."
+    "translating": "Notizen werden übersetzt...",
+    "processing": "Notiz wird umgewandelt...",
+    "audioDeleted": "Die Aufnahme wurde gelöscht."
   },
   "favorites": {
     "emptyState": "Noch keine Favoriten vorhanden. Markiere Notizen mit dem Stern ⭐"
@@ -77,6 +79,7 @@
     "categories": "Kategorien",
     "tags": "Tags",
     "favorites": "Favoriten",
+    "templates": "Eigene Vorlagen",
     "trash": "Papierkorb",
     "settings": "Einstellungen"
   },
@@ -88,7 +91,7 @@
   "settings": {
     "title": "Einstellungen",
     "appearance": "Erscheinungsbild",
-    "darkMode": "Dunkelmodus (Dark Mode)",
+    "darkMode": "Dunkelmodus",
     "colorTheme": "Farbthema",
     "language": "Sprache",
     "dateFormat": "Datumsformat",
@@ -113,6 +116,56 @@
     "timeFormats": {
       "24h": "24-Stunden (11:14)",
       "12h": "12-Stunden (11:14 AM)"
+    },
+    "languageAndFormat": "Sprache und Format",
+    "darkModes": {
+      "system": "System",
+      "light": "Hell",
+      "dark": "Dunkel"
+    },
+    "recording": {
+      "title": "Aufnahme",
+      "language": "Aufnahmesprache",
+      "auto": "Automatisch erkennen",
+      "defaultMode": "Nach der Aufnahme",
+      "ask": "Jedes Mal fragen"
+    },
+    "data": {
+      "title": "Daten",
+      "exportMarkdown": "Als Markdown exportieren",
+      "exportText": "Als Text exportieren",
+      "exportEmpty": "Es gibt noch keine Notizen zum Exportieren.",
+      "exportError": "Der Export ist fehlgeschlagen.",
+      "emptyTrash": "Papierkorb leeren",
+      "days": "Nach {{number}} Tagen",
+      "never": "Nie",
+      "deleteAudio": "Audio nach Umwandlung löschen",
+      "deleteAudioHint": "Ohne Audio kannst du die Notiz nicht mehr anhören. Umwandeln geht weiterhin mit dem Transkript."
+    },
+    "account": {
+      "title": "Konto",
+      "anonymous": "Ohne Konto angemeldet",
+      "anonymousHint": "Deine Notizen gehören nur zu diesem Gerät.",
+      "changePassword": "Passwort ändern",
+      "currentPassword": "Aktuelles Passwort",
+      "newPassword": "Neues Passwort (mind. 6 Zeichen)",
+      "passwordChanged": "Dein Passwort wurde geändert.",
+      "wrongPassword": "Das aktuelle Passwort ist falsch.",
+      "passwordError": "Das Passwort konnte nicht geändert werden.",
+      "signOut": "Abmelden",
+      "signOutTitle": "Abmelden?",
+      "signOutMessage": "Deine Notizen bleiben gespeichert.",
+      "signOutError": "Das Abmelden ist fehlgeschlagen.",
+      "delete": "Konto und Daten löschen",
+      "deleteTitle": "Konto endgültig löschen?",
+      "deleteMessage": "Dein Konto und alle Notizen und Aufnahmen werden sofort gelöscht. Das lässt sich nicht rückgängig machen.",
+      "deleted": "Dein Konto und alle Daten wurden gelöscht.",
+      "deleteError": "Das Konto konnte nicht gelöscht werden. Bitte versuche es erneut."
+    },
+    "about": {
+      "title": "Info",
+      "contact": "Kontakt",
+      "version": "Version"
     }
   },
   "categories": {
@@ -129,5 +182,49 @@
     "notesAndTags": "Notizen oder Tags suchen...",
     "noResults": "Keine Notizen zu dieser Suche gefunden.",
     "clear": "Suche leeren"
+  },
+  "trash": {
+    "hint": "Notizen werden nach {{number}} Tagen endgültig gelöscht.",
+    "hintNever": "Notizen bleiben hier, bis du sie löschst.",
+    "empty": "Papierkorb leeren",
+    "emptyState": "Der Papierkorb ist leer.",
+    "deletedAt": "Gelöscht am {{date}}",
+    "restore": "Wiederherstellen",
+    "deleteForever": "Endgültig löschen",
+    "confirmTitle": "Endgültig löschen?",
+    "confirmMessage": "Notizen: {{number}}. Das lässt sich nicht rückgängig machen."
+  },
+  "privacy": {
+    "title": "Datenschutz",
+    "link": "Vollständige Datenschutzerklärung",
+    "storage": {
+      "title": "Speicherung",
+      "text": "Notizen, Aufnahmen und Kontodaten werden bei Supabase gespeichert."
+    },
+    "transcription": {
+      "title": "Transkription",
+      "text": "Beim Umwandeln wird deine Aufnahme an Groq gesendet und dort in Text umgeschrieben."
+    },
+    "ai": {
+      "title": "Umwandlung und Übersetzung",
+      "text": "Das Transkript und deine Anweisung gehen an Google Gemini. Für Übersetzungen werden Titel, Inhalt und Tags der Notiz gesendet."
+    },
+    "device": {
+      "title": "Auf deinem Gerät",
+      "text": "Einstellungen und eigene Vorlagen werden nur auf diesem Gerät gespeichert."
+    },
+    "deletion": {
+      "title": "Löschen",
+      "text": "Gelöschte Notizen liegen zuerst im Papierkorb. Unter Einstellungen kannst du dein Konto mit allen Notizen und Aufnahmen löschen."
+    }
+  },
+  "templates": {
+    "add": "Neue Vorlage",
+    "edit": "Vorlage bearbeiten",
+    "name": "Name, z. B. Einkaufsliste",
+    "instruction": "Anweisung, z. B. Sortiere alles nach Abteilungen im Supermarkt",
+    "noNotes": "Noch keine Notizen mit dieser Vorlage. Tippe unten auf 🎤",
+    "emptyState": "Noch keine Notizen mit eigenen Vorlagen. Wähle oben eine Vorlage aus.",
+    "noTemplates": "Lege eine Vorlage an, zum Beispiel für Einkaufslisten."
   }
 }

@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
   Modal,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -11,6 +12,7 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import { MODE_ICONS, NOTE_MODES } from "@/constants/categories";
+import { useSettings } from "@/context/SettingsContext";
 import { useTheme } from "@/hooks/useTheme";
 import type { NoteMode } from "@/types/note";
 
@@ -19,7 +21,11 @@ type Props = {
   /** Neue Aufnahme: Schließen speichert sie ohne Umwandlung */
   isNewRecording: boolean;
   onDismiss: () => void;
-  onSelect: (mode: NoteMode, customInstruction?: string) => void;
+  onSelect: (
+    mode: NoteMode,
+    customInstruction?: string,
+    templateId?: string,
+  ) => void;
 };
 
 export default function ModeActionSheet({
@@ -30,6 +36,7 @@ export default function ModeActionSheet({
 }: Props) {
   const { theme, isDark } = useTheme();
   const { t } = useTranslation();
+  const { templates } = useSettings();
 
   const [customMode, setCustomMode] = useState(false);
   const [customText, setCustomText] = useState("");
@@ -80,7 +87,10 @@ export default function ModeActionSheet({
             tint={isDark ? "dark" : "light"}
             style={StyleSheet.absoluteFill}
           />
-          <View style={styles.content}>
+          <ScrollView
+            contentContainerStyle={styles.content}
+            keyboardShouldPersistTaps="handled"
+          >
             {!customMode && (
               <>
                 {NOTE_MODES.map((mode) => {
@@ -120,6 +130,36 @@ export default function ModeActionSheet({
                     </Pressable>
                   );
                 })}
+
+                {templates.map((template) => (
+                  <Pressable
+                    key={template.id}
+                    onPress={() =>
+                      onSelect("custom", template.instruction, template.id)
+                    }
+                  >
+                    {({ hovered }) => (
+                      <View
+                        style={[
+                          styles.option,
+                          hovered && {
+                            backgroundColor: theme.hoverBg,
+                            borderColor: theme.borderLight,
+                          },
+                        ]}
+                      >
+                        <Feather
+                          name="bookmark"
+                          size={20}
+                          color={theme.primary}
+                        />
+                        <Text style={[styles.optionText, { color: theme.text }]}>
+                          {template.name}
+                        </Text>
+                      </View>
+                    )}
+                  </Pressable>
+                ))}
 
                 {isNewRecording && (
                   <Pressable onPress={handleClose}>
@@ -179,7 +219,7 @@ export default function ModeActionSheet({
                 </Pressable>
               </View>
             )}
-          </View>
+          </ScrollView>
         </Pressable>
       </Pressable>
     </Modal>
@@ -197,6 +237,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderBottomWidth: 0,
     overflow: "hidden",
+    maxHeight: "85%",
   },
   content: {
     padding: 16,

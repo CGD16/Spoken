@@ -2,8 +2,8 @@ import type { Language } from "@/context/SettingsContext";
 import type { Note, NoteContent, NoteTranslation } from "@/types/note";
 import { supabase } from "@/lib/supabase";
 
-/** Aufnahmen werden auf Deutsch transkribiert und umgewandelt. */
-const ORIGINAL_LANGUAGE: Language = "de";
+/** Ältere Notizen haben keine Sprache; sie wurden auf Deutsch transkribiert. */
+const originalLanguage = (note: Note) => note.language ?? "de";
 
 const BATCH_SIZE = 5;
 
@@ -20,7 +20,7 @@ export function getTranslation(
   note: Note,
   language: Language,
 ): NoteTranslation | null {
-  if (language === ORIGINAL_LANGUAGE) return null;
+  if (language === originalLanguage(note)) return null;
   const translation = note.translations?.[language];
   return translation && isSameContent(translation.source, note)
     ? translation
@@ -38,7 +38,7 @@ export function localizeNote(note: Note, language: Language): Note {
 export function needsTranslation(note: Note, language: Language) {
   const hasContent = !!(note.title || note.processed_text || note.tags?.length);
   return (
-    language !== ORIGINAL_LANGUAGE &&
+    language !== originalLanguage(note) &&
     hasContent &&
     !getTranslation(note, language)
   );

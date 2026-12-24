@@ -6,9 +6,14 @@ import { supabase } from '@/lib/supabase';
 type AuthContextType = {
   session: Session | null;
   isLoading: boolean;
+  signOut: () => Promise<void>;
 };
 
-const AuthContext = createContext<AuthContextType>({ session: null, isLoading: true });
+const AuthContext = createContext<AuthContextType>({
+  session: null,
+  isLoading: true,
+  signOut: async () => {},
+});
 
 async function loadSession(): Promise<Session | null> {
   const { data } = await supabase.auth.getSession();
@@ -36,7 +41,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => listener.subscription.unsubscribe();
   }, []);
 
-  return <AuthContext.Provider value={{ session, isLoading }}>{children}</AuthContext.Provider>;
+  // Ohne Login-Seite geht es danach mit einem neuen anonymen Benutzer weiter
+  const signOut = async () => {
+    const { error } = await supabase.auth.signOut({ scope: 'local' });
+    if (error) throw error;
+    setSession(await loadSession());
+  };
+
+  return (
+    <AuthContext.Provider value={{ session, isLoading, signOut }}>{children}</AuthContext.Provider>
+  );
 }
 
 export function useAuth() {

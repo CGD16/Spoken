@@ -4,6 +4,11 @@ import { withSupabase } from "@supabase/server";
 import { GoogleGenAI, Type } from "npm:@google/genai";
 import Groq from "npm:groq-sdk";
 import { generateWithFallback } from "../_shared/gemini.ts";
+import {
+  languageInstruction,
+  RECORDING_LANGUAGES,
+  toLanguageCode,
+} from "../_shared/language.ts";
 
 const groq = new Groq({ apiKey: Deno.env.get("GROQ_API_KEY") });
 const ai = new GoogleGenAI({ apiKey: Deno.env.get("GEMINI_API_KEY") });
@@ -80,11 +85,14 @@ export default {
   // aufrufenden User beschränkt – die RLS-Policies aus 3.1 greifen also automatisch,
   // kein manueller service_role-Client nötig.
   fetch: withSupabase({ auth: "user" }, async (req, ctx) => {
-    const { noteId, mode, customInstruction } = await req.json();
+    const { noteId, mode, customInstruction, language = "de" } = await req.json();
 
     const promptFn = PROMPTS[mode];
     if (!promptFn) {
       return Response.json({ error: `Unbekannter Modus: ${mode}` }, { status: 400 });
+    }
+    if (!RECORDING_LANGUAGES.includes(language)) {
+      return Response.json({ error: `Unbekannte Sprache: ${language}` }, { status: 400 });
     }
     if (mode === "custom" && !customInstruction) {
       return Response.json(
@@ -100,28 +108,41 @@ export default {
       .single();
     if (noteError) throw noteError;
 
-    const { data: audioBlob, error: downloadError } = await ctx.supabase.storage
-      .from("voice-notes")
-      .download(note.audio_url);
-    if (downloadError) throw downloadError;
+    // 1. Transkription (Groq). Wurde die Aufnahme gelöscht, zählt das Transkript.
+    let transcript: string = note.raw_transcript ?? "";
+    let noteLanguage: string | null = note.language ?? "de";
+    if (note.audio_url) {
+      const { data: audioBlob, error: downloadError } = await ctx.supabase.storage
+        .from("voice-notes")
+        .download(note.audio_url);
+      if (downloadError) throw downloadError;
 
-    // Groq braucht ein Datei-Objekt MIT Namen/Endung (nicht nur ein rohes Blob),
-    // damit es das Audioformat erkennt
-    const fileName = note.audio_url.split("/").pop() ?? "audio.mp3";
-    const audioFile = new File([audioBlob], fileName, {
-      type: audioBlob.type || "audio/mpeg",
-    });
+      // Groq braucht ein Datei-Objekt MIT Namen/Endung (nicht nur ein rohes Blob),
+      // damit es das Audioformat erkennt
+      const fileName = note.audio_url.split("/").pop() ?? "audio.mp3";
+      const audioFile = new File([audioBlob], fileName, {
+        type: audioBlob.type || "audio/mpeg",
+      });
 
-    // 1. Transkription (Groq)
-    const transcription = await groq.audio.transcriptions.create({
-      file: audioFile,
-      model: "whisper-large-v3-turbo",
-      language: "de",
-    });
+      const transcription = await groq.audio.transcriptions.create({
+        file: audioFile,
+        model: "whisper-large-v3-turbo",
+        response_format: "verbose_json",
+        ...(language !== "auto" && { language }),
+      });
+      transcript = transcription.text;
+      noteLanguage =
+        language === "auto"
+          ? toLanguageCode((transcription as { language?: string }).language)
+          : language;
+    } else if (!transcript) {
+      return Response.json({ error: "Weder Aufnahme noch Transkript vorhanden" }, { status: 400 });
+    }
 
     // 2. Transformation (Gemini)
-    const contents =
-      mode === "custom" ? promptFn(transcription.text, customInstruction) : promptFn(transcription.text);
+    const contents = `${promptFn(transcript, customInstruction)}
+
+${languageInstruction(noteLanguage, mode === "custom")}`;
     const geminiResponse = await generateWithFallback(
       (request) => ai.models.generateContent(request),
       MODELS,
@@ -133,7 +154,8 @@ export default {
     const { error: updateError } = await ctx.supabase
       .from("notes")
       .update({
-        raw_transcript: transcription.text,
+        raw_transcript: transcript,
+        language: noteLanguage,
         processed_text: result.formatted_content,
         title: result.title,
         tags: result.tags,

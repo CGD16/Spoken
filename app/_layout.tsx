@@ -5,8 +5,15 @@ import {
   DefaultTheme,
   ThemeProvider,
 } from "@react-navigation/native";
-import { Stack, usePathname, useRouter, type Href } from "expo-router";
+import {
+  Stack,
+  useGlobalSearchParams,
+  usePathname,
+  useRouter,
+  type Href,
+} from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
 import {
   ActivityIndicator,
   StyleSheet,
@@ -17,8 +24,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import SidebarNavigation from "@/components/navigation/SidebarNavigation";
 import { LOGIN_ENABLED } from "@/constants/config";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
-import { SettingsProvider, useSettings } from "@/context/SettingsContext";
+import {
+  loadSettings,
+  SettingsProvider,
+  useSettings,
+} from "@/context/SettingsContext";
 import { useTheme } from "@/hooks/useTheme";
+import { purgeTrash } from "@/lib/notes";
 import type { TabKey } from "@/types/navigation";
 
 export const unstable_settings = {
@@ -30,11 +42,13 @@ const TAB_TO_PATH = {
   categories: "/categories",
   tags: "/tags",
   favorites: "/favorites",
+  templates: "/templates",
   settings: "/settings",
   trash: "/trash",
 } as const satisfies Record<TabKey, Href>;
 
 function getActiveTab(pathname: string): TabKey {
+  if (pathname === "/privacy") return "settings";
   const match = (Object.keys(TAB_TO_PATH) as TabKey[]).find(
     (tab) => TAB_TO_PATH[tab] === pathname,
   );
@@ -44,11 +58,22 @@ function getActiveTab(pathname: string): TabKey {
 function MainLayout() {
   const router = useRouter();
   const pathname = usePathname();
+  const { template } = useGlobalSearchParams<{ template?: string }>();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { theme, isDark } = useTheme();
   const { isLoading: settingsLoading } = useSettings();
   const { session, isLoading: authLoading } = useAuth();
+
+  // Nur beim Start und nach dem Anmelden, nicht beim Ändern der Frist: Sonst
+  // würde ein versehentlicher Tipp auf "7 Tage" sofort Notizen löschen.
+  const userId = session?.user.id;
+  useEffect(() => {
+    if (!userId) return;
+    loadSettings()
+      .then((settings) => purgeTrash(settings.trashRetention))
+      .catch((err) => console.error("Fehler beim Leeren des Papierkorbs:", err));
+  }, [userId]);
 
   if (authLoading || settingsLoading) {
     return (
@@ -60,10 +85,10 @@ function MainLayout() {
 
   const canUseApp = !LOGIN_ENABLED || !!session;
 
-  const openTab = (tab: TabKey) => {
+  const open = (href: Href) => {
     // Offene Detailseiten schließen, damit sich der Stack nicht aufbläht
     if (router.canDismiss()) router.dismissAll();
-    router.navigate(TAB_TO_PATH[tab]);
+    router.navigate(href);
   };
 
   const navigationTheme = isDark ? DarkTheme : DefaultTheme;
@@ -91,7 +116,11 @@ function MainLayout() {
           {canUseApp && (
             <SidebarNavigation
               activeTab={getActiveTab(pathname)}
-              onTabChange={openTab}
+              activeTemplateId={template}
+              onTabChange={(tab) => open(TAB_TO_PATH[tab])}
+              onOpenTemplate={(id) =>
+                open({ pathname: "/templates", params: { template: id } })
+              }
               isNarrow={width < 768}
             />
           )}
@@ -104,6 +133,7 @@ function MainLayout() {
               <Stack.Protected guard={!canUseApp}>
                 <Stack.Screen name="login" />
               </Stack.Protected>
+              <Stack.Screen name="privacy" />
             </Stack>
           </View>
         </View>

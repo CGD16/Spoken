@@ -1,6 +1,5 @@
 {
   "common": {
-    "comingSoon": "Coming in a future release.",
     "save": "Save",
     "cancel": "Cancel",
     "delete": "Delete",
@@ -14,7 +13,8 @@
     "record": "Recording failed.",
     "micPermission": "Please allow microphone access to record.",
     "translate": "Could not translate the notes. Tap to try again.",
-    "micMissing": "No microphone was found."
+    "micMissing": "No microphone was found.",
+    "deleteAudio": "The recording could not be deleted."
   },
   "login": {
     "loginTitle": "Log in to Spoken",
@@ -61,13 +61,15 @@
     "loadError": "Could not load note.",
     "result": "Result",
     "transcript": "Original transcript",
-    "deleteTitle": "Delete note?",
-    "deleteMessage": "Do you really want to delete this note?",
+    "deleteTitle": "Move to trash?",
+    "deleteMessage": "You can restore the note from the trash.",
     "status": {
       "recorded": "Recorded",
       "done": "Done"
     },
-    "translating": "Translating notes..."
+    "translating": "Translating notes...",
+    "processing": "Converting note...",
+    "audioDeleted": "The recording was deleted."
   },
   "favorites": {
     "emptyState": "No favorites yet. Star a note to add it here ⭐"
@@ -77,6 +79,7 @@
     "categories": "Categories",
     "tags": "Tags",
     "favorites": "Favorites",
+    "templates": "My templates",
     "trash": "Trash",
     "settings": "Settings"
   },
@@ -88,7 +91,7 @@
   "settings": {
     "title": "Settings",
     "appearance": "Appearance",
-    "darkMode": "Dark Mode",
+    "darkMode": "Dark mode",
     "colorTheme": "Color Theme",
     "language": "Language",
     "dateFormat": "Date Format",
@@ -113,6 +116,56 @@
     "timeFormats": {
       "24h": "24-Hour (11:14)",
       "12h": "12-Hour (11:14 AM)"
+    },
+    "languageAndFormat": "Language and format",
+    "darkModes": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "recording": {
+      "title": "Recording",
+      "language": "Recording language",
+      "auto": "Detect automatically",
+      "defaultMode": "After recording",
+      "ask": "Ask every time"
+    },
+    "data": {
+      "title": "Data",
+      "exportMarkdown": "Export as Markdown",
+      "exportText": "Export as text",
+      "exportEmpty": "There are no notes to export yet.",
+      "exportError": "The export failed.",
+      "emptyTrash": "Empty trash",
+      "days": "After {{number}} days",
+      "never": "Never",
+      "deleteAudio": "Delete audio after converting",
+      "deleteAudioHint": "Without audio you can no longer listen to the note. Converting still works with the transcript."
+    },
+    "account": {
+      "title": "Account",
+      "anonymous": "Signed in without an account",
+      "anonymousHint": "Your notes belong to this device only.",
+      "changePassword": "Change password",
+      "currentPassword": "Current password",
+      "newPassword": "New password (min. 6 characters)",
+      "passwordChanged": "Your password was changed.",
+      "wrongPassword": "The current password is wrong.",
+      "passwordError": "The password could not be changed.",
+      "signOut": "Log out",
+      "signOutTitle": "Log out?",
+      "signOutMessage": "Your notes stay saved.",
+      "signOutError": "Logging out failed.",
+      "delete": "Delete account and data",
+      "deleteTitle": "Delete account permanently?",
+      "deleteMessage": "Your account and all notes and recordings will be deleted immediately. This cannot be undone.",
+      "deleted": "Your account and all data were deleted.",
+      "deleteError": "The account could not be deleted. Please try again."
+    },
+    "about": {
+      "title": "About",
+      "contact": "Contact",
+      "version": "Version"
     }
   },
   "categories": {
@@ -129,5 +182,49 @@
     "notesAndTags": "Search notes or tags...",
     "noResults": "No notes match your search.",
     "clear": "Clear search"
+  },
+  "trash": {
+    "hint": "Notes are permanently deleted after {{number}} days.",
+    "hintNever": "Notes stay here until you delete them.",
+    "empty": "Empty trash",
+    "emptyState": "The trash is empty.",
+    "deletedAt": "Deleted on {{date}}",
+    "restore": "Restore",
+    "deleteForever": "Delete permanently",
+    "confirmTitle": "Delete permanently?",
+    "confirmMessage": "Notes: {{number}}. This cannot be undone."
+  },
+  "privacy": {
+    "title": "Privacy",
+    "link": "Full privacy policy",
+    "storage": {
+      "title": "Storage",
+      "text": "Notes, recordings and account data are stored with Supabase."
+    },
+    "transcription": {
+      "title": "Transcription",
+      "text": "When you convert a note, your recording is sent to Groq and turned into text there."
+    },
+    "ai": {
+      "title": "Conversion and translation",
+      "text": "The transcript and your instruction are sent to Google Gemini. For translations, the note's title, content and tags are sent."
+    },
+    "device": {
+      "title": "On your device",
+      "text": "Settings and your own templates are stored on this device only."
+    },
+    "deletion": {
+      "title": "Deletion",
+      "text": "Deleted notes go to the trash first. In Settings you can delete your account with all notes and recordings."
+    }
+  },
+  "templates": {
+    "add": "New template",
+    "edit": "Edit template",
+    "name": "Name, e.g. Shopping list",
+    "instruction": "Instruction, e.g. Sort everything by supermarket aisle",
+    "noNotes": "No notes with this template yet. Tap 🎤 below",
+    "emptyState": "No notes from your templates yet. Choose a template above.",
+    "noTemplates": "Create a template, for example for shopping lists."
   }
 }

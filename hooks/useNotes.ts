@@ -8,7 +8,7 @@ import {
   mergeTranslations,
   translateNotes,
 } from "@/lib/translation";
-import type { Note, NoteContent, NoteMode } from "@/types/note";
+import type { Note, NoteContent } from "@/types/note";
 
 /** Lädt die Notizen und bietet Aktionen, die die Liste danach aktualisieren. */
 export function useNotes() {
@@ -69,23 +69,20 @@ export function useNotes() {
 
   // Auch nach einem Fehler neu laden: Die Notiz kann schon angelegt sein,
   // obwohl die Verarbeitung danach fehlgeschlagen ist.
-  const recordAndProcess = (
-    localUri: string,
-    mode: NoteMode,
-    customInstruction?: string,
-  ) =>
-    api
-      .uploadAudioAndProcessNote(localUri, mode, customInstruction)
-      .finally(loadNotes);
+  const saveRecording = async (localUri: string): Promise<string> => {
+    try {
+      const note = await api.uploadAudioAndCreateNote(localUri);
+      return note.id;
+    } finally {
+      loadNotes();
+    }
+  };
 
-  const saveRecording = (localUri: string) =>
-    api.uploadAudioAndCreateNote(localUri).finally(loadNotes);
+  const process = (noteId: string, options: api.ProcessOptions) =>
+    api.processNote(noteId, options).finally(loadNotes);
 
-  const reprocess = (
-    noteId: string,
-    mode: NoteMode,
-    customInstruction?: string,
-  ) => api.processNote(noteId, mode, customInstruction).finally(loadNotes);
+  const deleteAudio = (noteId: string) =>
+    api.deleteAudio(noteId).finally(loadNotes);
 
   const toggleFavorite = async (note: Note) => {
     const isFavorite = !note.is_favorite;
@@ -121,7 +118,7 @@ export function useNotes() {
   };
 
   const remove = async (noteId: string) => {
-    await api.deleteNote(noteId);
+    await api.trashNote(noteId);
     loadNotes();
   };
 
@@ -134,8 +131,8 @@ export function useNotes() {
     loadFailed,
     refresh,
     saveRecording,
-    recordAndProcess,
-    reprocess,
+    process,
+    deleteAudio,
     toggleFavorite,
     update,
     remove,

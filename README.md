@@ -2,7 +2,7 @@
 
 App für Sprachnotizen: aufnehmen, automatisch transkribieren (Groq Whisper) und
 mit Gemini umwandeln, zum Beispiel in eine To-Do-Liste oder einen Tagebucheintrag.
-Gebaut mit Expo SDK 54, Expo Router und Supabase.
+Gebaut mit Expo SDK 58, Expo Router und Supabase.
 
 ## Funktionen
 
@@ -18,10 +18,15 @@ Gebaut mit Expo SDK 54, Expo Router und Supabase.
 - **Favoriten** und nachträgliches Bearbeiten von Titel, Tags und Ergebnis.
 - **Deutsch und Englisch:** Auf Englisch werden auch Titel, Inhalt und Tags der
   Notizen übersetzt.
-- **Einstellungen:** Farbthema, Dunkelmodus, Datums- und Uhrzeitformat.
+- **Papierkorb:** Gelöschte Notizen lassen sich wiederherstellen und verschwinden
+  nach 7, 30 oder 90 Tagen (oder nie) endgültig.
+- **Eigene Vorlagen:** eigene Anweisungen speichern, z. B. für Einkaufslisten. In der
+  Seitenleiste unter „Favoriten“ aufklappen; jede Vorlage zeigt ihre Notizen und
+  wandelt neue Aufnahmen dort direkt um.
+- **Einstellungen:** Aufnahmesprache, Standardmodus, Aussehen, Formate, Export (Markdown/Text), Audio nach Umwandlung löschen, Konto.
 
-Der Papierkorb ist noch ein Platzhalter: Gelöschte Notizen sind endgültig weg.
-Aufnahmen werden immer als Deutsch transkribiert.
+Einstellungen und Vorlagen liegen nur auf dem Gerät. Der Papierkorb wird beim
+Start der App geleert, nicht auf dem Server.
 
 ## Bedienung
 
@@ -44,7 +49,8 @@ Aufnahme als Original und kann sie später umwandeln.
 | Ganz lesen und Aufnahme anhören | Auf die Notiz tippen |
 | Als Favorit markieren | Stern antippen |
 | Titel, Tags oder Ergebnis ändern | Stift antippen |
-| Löschen (endgültig) | Stift antippen, dann **Löschen** |
+| In den Papierkorb verschieben | Stift antippen, dann **Löschen** |
+| Wiederherstellen oder endgültig löschen | Seite **Papierkorb** öffnen |
 | Umwandeln oder anders umwandeln | Drei Punkte antippen und Modus wählen |
 
 Erneutes Umwandeln ersetzt Titel, Ergebnis und Tags, auch von Hand geänderte.
@@ -65,8 +71,8 @@ Seitenleiste ein und aus.
 ### Sprache und Aussehen
 
 Unter **Einstellungen** lassen sich Dunkelmodus, Farbthema, Sprache sowie Datums- und
-Uhrzeitformat ändern. Nach dem Wechsel auf Englisch erscheinen die Notizen kurz auf
-Deutsch, bis die Übersetzung fertig ist.
+Uhrzeitformat ändern. Notizen in einer anderen Sprache erscheinen kurz im Original,
+bis die Übersetzung fertig ist.
 
 ## Einrichtung
 
@@ -89,7 +95,8 @@ Das Projekt braucht:
 
 - die Tabelle `notes` mit RLS, sodass jeder nur die eigenen Notizen sieht. Das
   Grundschema liegt nicht im Repo; `supabase/migrations` enthält nur die
-  Erweiterung um `translations`.
+  Erweiterungen (`translations`, `deleted_at`, `language`, `template_id`). Migrationen vor den
+  Edge Functions einspielen.
 - den privaten Storage-Bucket `voice-notes`
 - die Secrets `GROQ_API_KEY` und `GEMINI_API_KEY`
 - die Edge Functions, veröffentlicht mit:
@@ -97,6 +104,7 @@ Das Projekt braucht:
   ```bash
   supabase functions deploy process-note --use-api --project-ref <ref>
   supabase functions deploy translate-notes --use-api --project-ref <ref>
+  supabase functions deploy delete-account --use-api --project-ref <ref>
   ```
 
 ## Login
@@ -107,13 +115,14 @@ Die Login-Seite ist während der Entwicklung abgeschaltet (`LOGIN_ENABLED` in
 Testbenutzer mit eigenen Notizen.
 
 Vor der Veröffentlichung `LOGIN_ENABLED` auf `true` setzen und die anonyme
-Anmeldung in Supabase wieder ausschalten.
+Anmeldung in Supabase wieder ausschalten. Außerdem `CONTACT_EMAIL` und
+`PRIVACY_POLICY_URL` in derselben Datei eintragen.
 
 ## Übersetzung
 
-Das deutsche Original bleibt immer erhalten. Übersetzungen liegen in
+Das Original bleibt immer erhalten. Übersetzungen liegen in
 `notes.translations` und werden nur neu erstellt, wenn sich das Original ändert.
-Wer eine Notiz auf Englisch bearbeitet, ändert nur die englische Fassung; eine
+Wer eine übersetzte Notiz bearbeitet, ändert nur diese Fassung; eine
 spätere Änderung am Original überschreibt sie. Das Transkript wird nicht übersetzt.
 
 ## Befehle
@@ -132,6 +141,8 @@ spätere Änderung am Original überschreibt sie. Das Transkript wird nicht übe
 | `app/` | Seiten (Expo Router); `_layout.tsx` regelt Login-Schutz und Sidebar |
 | `components/notes/` | Notizliste, Karte, Aufnahme, Filter, Bearbeitungsdialoge |
 | `components/navigation/` | Sidebar |
+| `components/settings/` | Konto |
+| `components/templates/` | Dialog für eigene Vorlagen |
 | `components/ui/` | Allgemeine Bausteine, z. B. Suchfeld und Chip |
 | `constants/` | Farbthemen, Kategorien, Login-Schalter |
 | `context/` | Anmeldung (`AuthContext`) und Einstellungen (`SettingsContext`) |
@@ -140,6 +151,6 @@ spätere Änderung am Original überschreibt sie. Das Transkript wird nicht übe
 | `locales/` | Texte der Oberfläche auf Deutsch und Englisch |
 | `types/` | Gemeinsame TypeScript-Typen |
 | `utils/` | Datumsformat, Suche, Tag-Auswertung |
-| `supabase/functions/` | Edge Functions `process-note` und `translate-notes` (Deno) |
+| `supabase/functions/` | Edge Functions `process-note`, `translate-notes` und `delete-account` (Deno) |
 | `supabase/migrations/` | Änderungen an der Datenbank |
 | `scripts/poc/` | Testskripte aus der Prototyp-Phase |

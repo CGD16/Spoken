@@ -6,3 +6,9 @@
  * true:  Nur mit E-Mail und Passwort nutzbar. Vor der Veröffentlichung setzen!
  */
 export const LOGIN_ENABLED: boolean = false;
+
+/** Kontakt-Adresse in den Einstellungen. Leer: Der Eintrag ist ausgeblendet. */
+export const CONTACT_EMAIL: string = "";
+
+/** Link zur vollständigen Datenschutzerklärung. Leer: kein Link. */
+export const PRIVACY_POLICY_URL: string = "";
