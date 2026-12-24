@@ -22,6 +22,18 @@ ein Konto erstellen und bei der ersten Aufnahme den Mikrofonzugriff erlauben.
 Link auf dem Android-Handy öffnen, die geladene Datei antippen und die Installation aus
 dieser Quelle erlauben. Danach mit E-Mail und Passwort anmelden oder ein Konto erstellen.
 
+## Versionen
+
+### 1.0.1
+
+- **Passwort vergessen:** Auf der Login-Seite lässt sich ein Link per E-Mail anfordern,
+  um ein neues Passwort festzulegen.
+- **Webversion:** Spoken läuft jetzt auch ohne Installation im Browser.
+
+### 1.0.0
+
+- Erste Android-Version mit allen Grundfunktionen, siehe [Funktionen](#funktionen).
+
 ## Funktionen
 
 - **Aufnehmen und umwandeln:** To-Do-Liste, Tagebucheintrag, Ideen-Notiz,

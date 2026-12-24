@@ -25,6 +25,17 @@ this source. Then log in with your email and password or create an account.
 Both versions start in German. To switch, open **Einstellungen → Sprache** and choose
 **English**.
 
+## Versions
+
+### 1.0.1
+
+- **Forgot password:** request a link by email on the login page to set a new password.
+- **Web version:** Spoken now also runs in the browser, with nothing to install.
+
+### 1.0.0
+
+- First Android version with all the basic features, see [Features](#features).
+
 ## Features
 
 - **Record and convert:** to-do list, diary entry, idea note, message draft, improved
