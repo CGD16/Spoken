@@ -1,6 +1,12 @@
 import { Feather } from "@expo/vector-icons";
 import { Children, type ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { useTheme } from "@/hooks/useTheme";
 
 type IconName = keyof typeof Feather.glyphMap;
@@ -66,6 +72,8 @@ export function SettingsRow({
 }: RowProps) {
   const { theme } = useTheme();
   const color = destructive ? theme.danger : theme.text;
+  // Auf dem Handy ist neben der Seitenleiste kein Platz für beides nebeneinander
+  const isNarrow = useWindowDimensions().width < 768;
 
   return (
     <Pressable
@@ -74,27 +82,24 @@ export function SettingsRow({
       accessibilityRole={onPress ? "button" : undefined}
       style={({ pressed, hovered }) => [
         styles.row,
+        isNarrow && styles.rowNarrow,
         (pressed || hovered) && { backgroundColor: theme.selectionBg },
         disabled && styles.disabled,
       ]}
     >
       <Feather name={icon} size={20} color={color} />
-      <Text style={[styles.label, { color }]}>{label}</Text>
-      {right ?? (
-        <>
-          {value !== undefined && (
-            <Text
-              style={[styles.value, { color: theme.textMuted }]}
-              numberOfLines={1}
-            >
-              {value}
-            </Text>
-          )}
-          {onPress && !destructive && (
-            <Feather name="chevron-right" size={18} color={theme.textSubtle} />
-          )}
-        </>
-      )}
+      <View style={[styles.texts, !isNarrow && styles.textsWide]}>
+        <Text style={[styles.label, { color }]}>{label}</Text>
+        {value !== undefined && (
+          <Text style={[styles.value, { color: theme.textMuted }]}>
+            {value}
+          </Text>
+        )}
+      </View>
+      {right ??
+        (onPress && !destructive && (
+          <Feather name="chevron-right" size={18} color={theme.textSubtle} />
+        ))}
     </Pressable>
   );
 }
@@ -113,6 +118,14 @@ const styles = StyleSheet.create({
   hint: { fontSize: 13, lineHeight: 18, marginTop: 6, marginHorizontal: 4 },
   row: { flexDirection: "row", alignItems: "center", gap: 12, padding: 16 },
   disabled: { opacity: 0.5 },
-  label: { fontSize: 15, fontWeight: "500", flexGrow: 1, flexShrink: 1 },
-  value: { fontSize: 14, flexShrink: 1, maxWidth: "50%" },
+  rowNarrow: { paddingVertical: 12, paddingHorizontal: 14 },
+  texts: { flex: 1, gap: 2 },
+  textsWide: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  label: { fontSize: 15, fontWeight: "500", flexShrink: 1 },
+  value: { fontSize: 13, flexShrink: 1 },
 });

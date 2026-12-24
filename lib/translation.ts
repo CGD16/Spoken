@@ -1,4 +1,4 @@
-import type { Language } from "@/context/SettingsContext";
+import type { Language } from "@/types/settings";
 import type { Note, NoteContent, NoteTranslation } from "@/types/note";
 import { supabase } from "@/lib/supabase";
 

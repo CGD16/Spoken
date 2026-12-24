@@ -1,5 +1,12 @@
 import { useEffect, useState } from "react";
-import { View, Text, Pressable, ScrollView, StyleSheet } from "react-native";
+import {
+  BackHandler,
+  View,
+  Text,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+} from "react-native";
 import { BlurView } from "expo-blur";
 import { Feather } from "@expo/vector-icons";
 import Animated, {
@@ -41,6 +48,8 @@ type Props = {
   onOpenTemplate: (id: string) => void;
   /** Schmaler Bildschirm: startet eingeklappt und legt sich über den Inhalt */
   isNarrow: boolean;
+  /** Handy-App: ganz ausgeblendet, ein Menüknopf über dem Inhalt öffnet sie */
+  isDrawer: boolean;
 };
 
 const EXPANDED_WIDTH = 240;
@@ -52,6 +61,7 @@ export default function SidebarNavigation({
   onTabChange,
   onOpenTemplate,
   isNarrow,
+  isDrawer,
 }: Props) {
   const { t } = useTranslation();
   const { theme, isDark } = useTheme();
@@ -76,6 +86,22 @@ export default function SidebarNavigation({
   }, [collapsed, width]);
 
   const isOverlayOpen = isNarrow && !collapsed;
+  // Die ausgeblendete Leiste schiebt sich fertig beschriftet herein
+  const showLabels = isDrawer || !collapsed;
+
+  // Android: Die Zurück-Taste schließt zuerst das Menü
+  const isDrawerOpen = isDrawer && isOverlayOpen;
+  useEffect(() => {
+    if (!isDrawerOpen) return;
+    const subscription = BackHandler.addEventListener(
+      "hardwareBackPress",
+      () => {
+        setCollapsed(true);
+        return true;
+      },
+    );
+    return () => subscription.remove();
+  }, [isDrawerOpen]);
 
   const selectTab = (tab: TabKey) => {
     if (isNarrow) setCollapsed(true);
@@ -89,12 +115,21 @@ export default function SidebarNavigation({
 
   // Eingeklappt ist kein Platz für die Liste; dann öffnet das Symbol die Seite
   const pressItem = (tab: TabKey) => {
-    if (tab === "templates" && !collapsed) setTemplatesOpen(!templatesOpen);
+    if (tab === "templates" && showLabels) setTemplatesOpen(!templatesOpen);
     else selectTab(tab);
   };
 
   const containerStyle = useAnimatedStyle(() => ({
-    width: width.value,
+    width: isDrawer ? EXPANDED_WIDTH : width.value,
+    transform: [
+      {
+        // Dieselbe Animation wie beim Ausklappen, nur als Verschiebung
+        translateX: isDrawer
+          ? ((width.value - EXPANDED_WIDTH) * EXPANDED_WIDTH) /
+            (EXPANDED_WIDTH - COLLAPSED_WIDTH)
+          : 0,
+      },
+    ],
   }));
 
   const renderItem = (item: NavItem) => {
@@ -108,7 +143,7 @@ export default function SidebarNavigation({
         accessibilityRole="button"
         accessibilityLabel={t(`sidebar.${item.key}`)}
         accessibilityState={
-          item.key === "templates" && !collapsed
+          item.key === "templates" && showLabels
             ? { expanded: templatesOpen }
             : { selected: isActive }
         }
@@ -146,7 +181,7 @@ export default function SidebarNavigation({
               ]}
             >
               <Feather name={item.icon} size={20} color={iconColor} />
-              {!collapsed && (
+              {showLabels && (
                 <Text
                   style={[
                     styles.itemLabel,
@@ -166,7 +201,7 @@ export default function SidebarNavigation({
                   {t(`sidebar.${item.key}`)}
                 </Text>
               )}
-              {!collapsed && item.key === "templates" && (
+              {showLabels && item.key === "templates" && (
                 <Feather
                   name={templatesOpen ? "chevron-down" : "chevron-right"}
                   size={18}
@@ -216,7 +251,7 @@ export default function SidebarNavigation({
     </Pressable>
   );
 
-  const templateItems = !collapsed && templatesOpen && (
+  const templateItems = showLabels && templatesOpen && (
     <View key="template-items" style={styles.subItems}>
       {templates.map(({ id, name }) =>
         renderSubItem(
@@ -231,6 +266,17 @@ export default function SidebarNavigation({
         setAddingTemplate(true),
       )}
     </View>
+  );
+
+  const menuButton = (
+    <Pressable
+      onPress={() => setCollapsed(!collapsed)}
+      accessibilityRole="button"
+      accessibilityLabel={t("sidebar.menu")}
+      style={[styles.menuButton, { backgroundColor: theme.menuButtonBg }]}
+    >
+      <Feather name="menu" size={20} color={theme.primary} />
+    </Pressable>
   );
 
   const sidebar = (
@@ -251,12 +297,7 @@ export default function SidebarNavigation({
         style={StyleSheet.absoluteFill}
       />
       <View style={styles.inner}>
-        <Pressable
-          onPress={() => setCollapsed(!collapsed)}
-          style={[styles.menuButton, { backgroundColor: theme.menuButtonBg }]}
-        >
-          <Feather name="menu" size={20} color={theme.primary} />
-        </Pressable>
+        <View style={styles.menuInSidebar}>{menuButton}</View>
 
         <ScrollView
           style={styles.navScroll}
@@ -285,9 +326,21 @@ export default function SidebarNavigation({
 
   return (
     <>
-      {/* Hält den Platz der eingeklappten Leiste frei */}
-      <View style={{ width: COLLAPSED_WIDTH }} />
-      <View style={[styles.overlay, isOverlayOpen && styles.overlayOpen]}>
+      {isDrawer ? (
+        <View style={styles.topBar}>{menuButton}</View>
+      ) : (
+        // Hält den Platz der eingeklappten Leiste frei
+        <View style={{ width: COLLAPSED_WIDTH }} />
+      )}
+      <View
+        style={[styles.overlay, isOverlayOpen && styles.overlayOpen]}
+        // Geschlossen darf das Menü keine Tipps auf den Inhalt abfangen
+        pointerEvents={isDrawer ? "box-none" : "auto"}
+        accessibilityElementsHidden={isDrawer && collapsed}
+        importantForAccessibility={
+          isDrawer && collapsed ? "no-hide-descendants" : "auto"
+        }
+      >
         {isOverlayOpen && (
           <Pressable
             style={[
@@ -328,8 +381,9 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     justifyContent: "center",
     alignItems: "center",
-    marginBottom: 24,
   },
+  menuInSidebar: { marginBottom: 24 },
+  topBar: { paddingHorizontal: 12, paddingTop: 8 },
   navScroll: { flex: 1 },
   nav: {
     gap: 4,

@@ -1,3 +1,4 @@
+import { FunctionsHttpError } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 import * as FileSystem from 'expo-file-system/legacy';
 import { Platform } from 'react-native';
@@ -116,6 +117,10 @@ export async function processNote(
   const { error } = await supabase.functions.invoke('process-note', {
     body: { noteId, ...options },
   });
+  if (error instanceof FunctionsHttpError) {
+    // Der eigentliche Grund steht nur in der Antwort, nicht in error.message
+    throw new Error(`process-note: ${await error.context.text()}`);
+  }
   if (error) throw error;
   // Die Edge Function speichert den von der KI vermuteten Typ. Für die
   // Kategorien zählt aber der Modus, den der User gewählt hat.

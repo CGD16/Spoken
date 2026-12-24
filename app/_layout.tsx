@@ -16,6 +16,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import {
   ActivityIndicator,
+  Platform,
   StyleSheet,
   useWindowDimensions,
   View,
@@ -24,13 +25,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import SidebarNavigation from "@/components/navigation/SidebarNavigation";
 import { LOGIN_ENABLED } from "@/constants/config";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
-import {
-  loadSettings,
-  SettingsProvider,
-  useSettings,
-} from "@/context/SettingsContext";
+import { SettingsProvider, useSettings } from "@/context/SettingsContext";
 import { useTheme } from "@/hooks/useTheme";
 import { purgeTrash } from "@/lib/notes";
+import { loadPending, loadSettings, prepareSync } from "@/lib/settings";
 import type { TabKey } from "@/types/navigation";
 
 export const unstable_settings = {
@@ -70,8 +68,11 @@ function MainLayout() {
   const userId = session?.user.id;
   useEffect(() => {
     if (!userId) return;
-    loadSettings()
-      .then((settings) => purgeTrash(settings.trashRetention))
+    // Die Frist aus dem Konto zählt: Eine veraltete auf diesem Gerät könnte zu
+    // früh löschen. Ohne Verbindung bleibt alles liegen.
+    Promise.all([prepareSync(userId), loadSettings(), loadPending()])
+      .then(([merge, local, pending]) => merge(local, pending))
+      .then(({ settings }) => purgeTrash(settings.trashRetention))
       .catch((err) => console.error("Fehler beim Leeren des Papierkorbs:", err));
   }, [userId]);
 
@@ -84,6 +85,9 @@ function MainLayout() {
   }
 
   const canUseApp = !LOGIN_ENABLED || !!session;
+
+  const isNarrow = width < 768;
+  const isDrawer = isNarrow && Platform.OS !== "web";
 
   const open = (href: Href) => {
     // Offene Detailseiten schließen, damit sich der Stack nicht aufbläht
@@ -112,7 +116,7 @@ function MainLayout() {
           },
         ]}
       >
-        <View style={styles.row}>
+        <View style={isDrawer ? styles.column : styles.row}>
           {canUseApp && (
             <SidebarNavigation
               activeTab={getActiveTab(pathname)}
@@ -121,7 +125,8 @@ function MainLayout() {
               onOpenTemplate={(id) =>
                 open({ pathname: "/templates", params: { template: id } })
               }
-              isNarrow={width < 768}
+              isNarrow={isNarrow}
+              isDrawer={isDrawer}
             />
           )}
           <View style={styles.content}>
@@ -145,11 +150,11 @@ function MainLayout() {
 
 export default function RootLayout() {
   return (
-    <SettingsProvider>
-      <AuthProvider>
+    <AuthProvider>
+      <SettingsProvider>
         <MainLayout />
-      </AuthProvider>
-    </SettingsProvider>
+      </SettingsProvider>
+    </AuthProvider>
   );
 }
 
@@ -157,5 +162,6 @@ const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
   container: { flex: 1 },
   row: { flex: 1, flexDirection: "row" },
+  column: { flex: 1 },
   content: { flex: 1 },
 });

@@ -1,4 +1,3 @@
-import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
@@ -13,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import Chip from "@/components/ui/Chip";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { useSettings } from "@/context/SettingsContext";
+import { useLiveReload } from "@/hooks/useLiveReload";
 import { useTheme } from "@/hooks/useTheme";
 import { deleteNotes, fetchTrash, restoreNote } from "@/lib/notes";
 import { localizeNote } from "@/lib/translation";
@@ -45,11 +45,7 @@ export default function TrashScreen() {
     }
   }, []);
 
-  useFocusEffect(
-    useCallback(() => {
-      load();
-    }, [load]),
-  );
+  useLiveReload(load);
 
   const run = async (key: ErrorKey, action: () => Promise<void>) => {
     setErrorKey(null);

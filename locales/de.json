@@ -75,6 +75,7 @@
     "emptyState": "Noch keine Favoriten vorhanden. Markiere Notizen mit dem Stern ⭐"
   },
   "sidebar": {
+    "menu": "Menü",
     "notes": "Notizen",
     "categories": "Kategorien",
     "tags": "Tags",
@@ -210,8 +211,8 @@
       "text": "Das Transkript und deine Anweisung gehen an Google Gemini. Für Übersetzungen werden Titel, Inhalt und Tags der Notiz gesendet."
     },
     "device": {
-      "title": "Auf deinem Gerät",
-      "text": "Einstellungen und eigene Vorlagen werden nur auf diesem Gerät gespeichert."
+      "title": "Einstellungen und Vorlagen",
+      "text": "Einstellungen und eigene Vorlagen werden in deinem Konto bei Supabase gespeichert, damit sie auf allen deinen Geräten gleich sind."
     },
     "deletion": {
       "title": "Löschen",

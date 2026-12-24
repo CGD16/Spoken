@@ -1,5 +1,5 @@
 // Übersetzungslogik ohne Deno-Abhängigkeiten, damit sie sich lokal testen lässt.
-import { generateWithFallback, type GenerateContent } from "../_shared/gemini.ts";
+import { generateJson, type GenerateContent } from "../_shared/gemini.ts";
 
 export type NoteContent = {
   title: string | null;
@@ -52,12 +52,9 @@ export async function translateContents(
 Notizen als JSON:
 ${JSON.stringify(input)}`;
 
-  const response = await generateWithFallback(generateContent, MODELS, {
-    contents,
-    config: { responseMimeType: "application/json", responseSchema },
-  });
-  const results: { index: number; title: string; text: string; tags: string[] }[] =
-    JSON.parse(response.text ?? "[]");
+  const results = await generateJson<
+    { index: number; title: string; text: string; tags: string[] }[]
+  >(generateContent, MODELS, { contents, config: { responseSchema } });
 
   return notes.map((note, index) => {
     const result = results.find((r) => r.index === index);

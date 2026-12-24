@@ -16,7 +16,7 @@ type Props = { onMessage: (text: string, isError?: boolean) => void };
 export default function AccountSection({ onMessage }: Props) {
   const { t } = useTranslation();
   const { session, signOut } = useAuth();
-  const { updateSetting } = useSettings();
+  const { resetSettings } = useSettings();
   const [dialog, setDialog] = useState<"password" | "signOut" | "delete" | null>(
     null,
   );
@@ -62,7 +62,7 @@ export default function AccountSection({ onMessage }: Props) {
   const removeAccount = () =>
     run(async () => {
       await deleteAccount();
-      updateSetting("templates", []);
+      await resetSettings();
       await signOut();
       onMessage(t("settings.account.deleted"));
     }, t("settings.account.deleteError"));

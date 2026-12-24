@@ -75,6 +75,7 @@
     "emptyState": "No favorites yet. Star a note to add it here ⭐"
   },
   "sidebar": {
+    "menu": "Menu",
     "notes": "Notes",
     "categories": "Categories",
     "tags": "Tags",
@@ -210,8 +211,8 @@
       "text": "The transcript and your instruction are sent to Google Gemini. For translations, the note's title, content and tags are sent."
     },
     "device": {
-      "title": "On your device",
-      "text": "Settings and your own templates are stored on this device only."
+      "title": "Settings and templates",
+      "text": "Settings and your own templates are stored in your account with Supabase so they are the same on all your devices."
     },
     "deletion": {
       "title": "Deletion",

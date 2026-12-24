@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
-import { useFocusEffect } from "expo-router";
 import { useSettings } from "@/context/SettingsContext";
+import { useLiveReload } from "@/hooks/useLiveReload";
 import * as api from "@/lib/notes";
 import {
   getTranslation,
@@ -56,11 +56,7 @@ export function useNotes() {
     }
   }, [translateMissing]);
 
-  useFocusEffect(
-    useCallback(() => {
-      loadNotes();
-    }, [loadNotes]),
-  );
+  useLiveReload(loadNotes);
 
   const refresh = () => {
     setRefreshing(true);

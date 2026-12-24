@@ -25,7 +25,7 @@ Gebaut mit Expo SDK 58, Expo Router und Supabase.
   wandelt neue Aufnahmen dort direkt um.
 - **Einstellungen:** Aufnahmesprache, Standardmodus, Aussehen, Formate, Export (Markdown/Text), Audio nach Umwandlung löschen, Konto.
 
-Einstellungen und Vorlagen liegen nur auf dem Gerät. Der Papierkorb wird beim
+Der Papierkorb wird beim
 Start der App geleert, nicht auf dem Server.
 
 ## Bedienung
@@ -66,7 +66,7 @@ Erneutes Umwandeln ersetzt Titel, Ergebnis und Tags, auch von Hand geänderte.
 - **Favoriten:** alle Notizen mit Stern.
 
 Die neueste Notiz steht immer oben. Das Menüsymbol oben links klappt die
-Seitenleiste ein und aus.
+Seitenleiste ein und aus; in der Handy-App ist sie sonst ganz ausgeblendet.
 
 ### Sprache und Aussehen
 
@@ -109,14 +109,17 @@ Das Projekt braucht:
 
 ## Login
 
-Die Login-Seite ist während der Entwicklung abgeschaltet (`LOGIN_ENABLED` in
-`constants/config.ts`). Die App meldet sich dann anonym an; dafür muss in Supabase
-„Allow anonymous sign-ins“ aktiv sein. Jedes Gerät bekommt so einen eigenen
-Testbenutzer mit eigenen Notizen.
+Mit demselben Konto (E-Mail und Passwort) erscheinen auf jedem Gerät dieselben
+Notizen, Vorlagen und Einstellungen. Änderungen kommen über Supabase Realtime sofort
+an, sonst beim Zurückkehren in die App. Einstellungen liegen in `user_settings`;
+offline geänderte werden später hochgeladen (`utils/settings.ts`).
 
-Vor der Veröffentlichung `LOGIN_ENABLED` auf `true` setzen und die anonyme
-Anmeldung in Supabase wieder ausschalten. Außerdem `CONTACT_EMAIL` und
-`PRIVACY_POLICY_URL` in derselben Datei eintragen.
+Zum Entwickeln ohne Login lässt sich `LOGIN_ENABLED` in `constants/config.ts` auf
+`false` setzen. Dafür muss in Supabase „Allow anonymous sign-ins“ aktiv sein; jedes
+Gerät bekommt dann einen eigenen Testbenutzer.
+
+Vor der Veröffentlichung `CONTACT_EMAIL` und `PRIVACY_POLICY_URL` in derselben Datei
+eintragen.
 
 ## Übersetzung
 
