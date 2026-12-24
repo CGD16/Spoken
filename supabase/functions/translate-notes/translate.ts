@@ -1,16 +1,11 @@
 // Übersetzungslogik ohne Deno-Abhängigkeiten, damit sie sich lokal testen lässt.
+import { generateWithFallback, type GenerateContent } from "../_shared/gemini.ts";
 
 export type NoteContent = {
   title: string | null;
   processed_text: string | null;
   tags: string[] | null;
 };
-
-type GenerateContent = (request: {
-  model: string;
-  contents: string;
-  config: Record<string, unknown>;
-}) => Promise<{ text?: string }>;
 
 export const TARGET_LANGUAGES: Record<string, string> = { en: "Englisch" };
 
@@ -30,24 +25,6 @@ const responseSchema = {
 
 // Kleine, schnelle Modelle; für Übersetzungen reicht das
 const MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash"];
-
-/** Weicht bei Überlastung (503) oder Ratenlimit (429) auf das nächste Modell aus. */
-async function generateWithFallback(
-  generateContent: GenerateContent,
-  request: Omit<Parameters<GenerateContent>[0], "model">,
-) {
-  let lastError: unknown;
-  for (const model of MODELS) {
-    try {
-      return await generateContent({ ...request, model });
-    } catch (err) {
-      const status = (err as { status?: number }).status;
-      if (status !== 503 && status !== 429) throw err;
-      lastError = err;
-    }
-  }
-  throw lastError;
-}
 
 /** Übersetzt mehrere Notizen in einer Anfrage. Fehlt eine, ist sie undefined. */
 export async function translateContents(
@@ -75,7 +52,7 @@ export async function translateContents(
 Notizen als JSON:
 ${JSON.stringify(input)}`;
 
-  const response = await generateWithFallback(generateContent, {
+  const response = await generateWithFallback(generateContent, MODELS, {
     contents,
     config: { responseMimeType: "application/json", responseSchema },
   });

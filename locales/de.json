@@ -13,7 +13,8 @@
     "delete": "Die Notiz konnte nicht gelöscht werden.",
     "record": "Die Aufnahme ist fehlgeschlagen.",
     "micPermission": "Bitte erlaube den Mikrofonzugriff, um aufzunehmen.",
-    "translate": "Die Notizen konnten nicht übersetzt werden. Tippe, um es erneut zu versuchen."
+    "translate": "Die Notizen konnten nicht übersetzt werden. Tippe, um es erneut zu versuchen.",
+    "micMissing": "Es wurde kein Mikrofon gefunden."
   },
   "login": {
     "loginTitle": "Bei Spoken einloggen",
@@ -81,7 +82,8 @@
   },
   "recorder": {
     "record": "Aufnehmen",
-    "recording": "Aufnahme läuft..."
+    "recording": "Aufnahme läuft...",
+    "starting": "Mikrofon erlauben..."
   },
   "settings": {
     "title": "Einstellungen",

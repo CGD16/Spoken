@@ -15,7 +15,9 @@ import EditTagsDialog from "@/components/notes/EditTagsDialog";
 import EditTextDialog from "@/components/notes/EditTextDialog";
 import ModeActionSheet from "@/components/notes/ModeActionSheet";
 import NoteCard from "@/components/notes/NoteCard";
-import RecordButton from "@/components/notes/RecordButton";
+import RecordButton, {
+  type RecordError,
+} from "@/components/notes/RecordButton";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import SearchField from "@/components/ui/SearchField";
 import { useNotes } from "@/hooks/useNotes";
@@ -49,7 +51,7 @@ type PendingSource = { uri: string } | { noteId: string };
 
 type EditStep = "menu" | "title" | "tags" | "result" | "delete";
 
-type ErrorKey = "process" | "save" | "delete" | "record" | "micPermission";
+type ErrorKey = "process" | "save" | "delete" | RecordError;
 
 export default function NotesList({
   title,

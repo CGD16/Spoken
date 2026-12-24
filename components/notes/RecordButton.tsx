@@ -9,7 +9,7 @@ import {
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useRef, useState } from "react";
-import { PanResponder, StyleSheet, Text, View } from "react-native";
+import { PanResponder, Platform, StyleSheet, Text, View } from "react-native";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -22,9 +22,19 @@ import Animated, {
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@/hooks/useTheme";
 
+export type RecordError = "micPermission" | "micMissing" | "record";
+
+/** Im Browser meldet getUserMedia über den Namen, warum es nicht geht. */
+function getRecordError(err: unknown): RecordError {
+  const name = err instanceof Error ? err.name : "";
+  if (name === "NotAllowedError") return "micPermission";
+  if (name === "NotFoundError") return "micMissing";
+  return "record";
+}
+
 type Props = {
   onRecordingComplete: (uri: string) => void;
-  onError: (reason: "micPermission" | "record") => void;
+  onError: (reason: RecordError) => void;
 };
 
 export default function RecordButton({ onRecordingComplete, onError }: Props) {
@@ -41,6 +51,7 @@ export default function RecordButton({ onRecordingComplete, onError }: Props) {
   const pulseOpacity = useSharedValue(1);
 
   const [cancelHintVisible, setCancelHintVisible] = useState(false);
+  const [starting, setStarting] = useState(false);
 
   useEffect(() => {
     if (isRecording) {
@@ -83,7 +94,7 @@ export default function RecordButton({ onRecordingComplete, onError }: Props) {
       await action();
     } catch (err) {
       console.error("Fehler bei der Aufnahme:", err);
-      onError("record");
+      onError(getRecordError(err));
     } finally {
       busyRef.current = false;
     }
@@ -91,15 +102,28 @@ export default function RecordButton({ onRecordingComplete, onError }: Props) {
 
   const startRecording = () =>
     exclusively(async () => {
-      const { granted } = await AudioModule.requestRecordingPermissionsAsync();
-      if (!granted) {
-        onError("micPermission");
-        return;
+      setStarting(true);
+      try {
+        // Im Browser fragt schon prepareToRecordAsync nach dem Mikrofon. Eine
+        // eigene Anfrage davor würde in Firefox ein zweites Fenster öffnen.
+        if (Platform.OS !== "web") {
+          const { granted } =
+            await AudioModule.requestRecordingPermissionsAsync();
+          if (!granted) {
+            onError("micPermission");
+            return;
+          }
+        }
+        await setAudioModeAsync({
+          playsInSilentMode: true,
+          allowsRecording: true,
+        });
+        await audioRecorder.prepareToRecordAsync();
+        audioRecorder.record();
+        isRecordingRef.current = true;
+      } finally {
+        setStarting(false);
       }
-      await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: true });
-      await audioRecorder.prepareToRecordAsync();
-      audioRecorder.record();
-      isRecordingRef.current = true;
     });
 
   const finishRecording = async () => {
@@ -210,7 +234,9 @@ export default function RecordButton({ onRecordingComplete, onError }: Props) {
           <Text style={[styles.label, { color: theme.text }]}>
             {isRecording
               ? t("recorder.recording")
-              : t("recorder.record")}
+              : starting
+                ? t("recorder.starting")
+                : t("recorder.record")}
           </Text>
 
           <Animated.View

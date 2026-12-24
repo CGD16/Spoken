@@ -13,7 +13,8 @@
     "delete": "The note could not be deleted.",
     "record": "Recording failed.",
     "micPermission": "Please allow microphone access to record.",
-    "translate": "Could not translate the notes. Tap to try again."
+    "translate": "Could not translate the notes. Tap to try again.",
+    "micMissing": "No microphone was found."
   },
   "login": {
     "loginTitle": "Log in to Spoken",
@@ -81,7 +82,8 @@
   },
   "recorder": {
     "record": "Record",
-    "recording": "Recording..."
+    "recording": "Recording...",
+    "starting": "Allow microphone..."
   },
   "settings": {
     "title": "Settings",

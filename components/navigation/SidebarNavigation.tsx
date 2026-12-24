@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { BlurView } from "expo-blur";
 import { Feather } from "@expo/vector-icons";
@@ -33,7 +33,8 @@ const FOOTER_ITEM: NavItem = {
 type Props = {
   activeTab: TabKey;
   onTabChange: (tab: TabKey) => void;
-  defaultCollapsed?: boolean;
+  /** Schmaler Bildschirm: startet eingeklappt und legt sich über den Inhalt */
+  isNarrow: boolean;
 };
 
 const EXPANDED_WIDTH = 240;
@@ -42,22 +43,32 @@ const COLLAPSED_WIDTH = 70;
 export default function SidebarNavigation({
   activeTab,
   onTabChange,
-  defaultCollapsed = false,
+  isNarrow,
 }: Props) {
   const { t } = useTranslation();
   const { theme, isDark } = useTheme();
 
-  const [collapsed, setCollapsed] = useState(defaultCollapsed);
-  const width = useSharedValue(
-    defaultCollapsed ? COLLAPSED_WIDTH : EXPANDED_WIDTH,
-  );
+  const [collapsed, setCollapsed] = useState(isNarrow);
+  const width = useSharedValue(isNarrow ? COLLAPSED_WIDTH : EXPANDED_WIDTH);
 
-  const toggleCollapse = () => {
-    const next = !collapsed;
-    setCollapsed(next);
-    width.value = withTiming(next ? COLLAPSED_WIDTH : EXPANDED_WIDTH, {
+  // Beim Drehen oder Ändern der Fenstergröße passend ein- oder ausklappen
+  const [wasNarrow, setWasNarrow] = useState(isNarrow);
+  if (isNarrow !== wasNarrow) {
+    setWasNarrow(isNarrow);
+    setCollapsed(isNarrow);
+  }
+
+  useEffect(() => {
+    width.value = withTiming(collapsed ? COLLAPSED_WIDTH : EXPANDED_WIDTH, {
       duration: 250,
     });
+  }, [collapsed, width]);
+
+  const isOverlayOpen = isNarrow && !collapsed;
+
+  const selectTab = (tab: TabKey) => {
+    if (isNarrow) setCollapsed(true);
+    onTabChange(tab);
   };
 
   const containerStyle = useAnimatedStyle(() => ({
@@ -69,7 +80,7 @@ export default function SidebarNavigation({
     const isNotesActive = isActive && item.key === "notes";
 
     return (
-      <Pressable key={item.key} onPress={() => onTabChange(item.key)}>
+      <Pressable key={item.key} onPress={() => selectTab(item.key)}>
         {({ hovered }) => {
           const iconColor = isDark
             ? isActive
@@ -130,13 +141,14 @@ export default function SidebarNavigation({
     );
   };
 
-  return (
+  const sidebar = (
     <Animated.View
       style={[
         styles.container,
         {
           borderColor: theme.border,
-          backgroundColor: theme.sidebarBg,
+          // Über dem Inhalt deckend, sonst scheint er durch
+          backgroundColor: isNarrow ? theme.background : theme.sidebarBg,
         },
         containerStyle,
       ]}
@@ -148,7 +160,7 @@ export default function SidebarNavigation({
       />
       <View style={styles.inner}>
         <Pressable
-          onPress={toggleCollapse}
+          onPress={() => setCollapsed(!collapsed)}
           style={[styles.menuButton, { backgroundColor: theme.menuButtonBg }]}
         >
           <Feather name="menu" size={20} color={theme.primary} />
@@ -160,6 +172,27 @@ export default function SidebarNavigation({
       </View>
     </Animated.View>
   );
+
+  if (!isNarrow) return sidebar;
+
+  return (
+    <>
+      {/* Hält den Platz der eingeklappten Leiste frei */}
+      <View style={{ width: COLLAPSED_WIDTH }} />
+      <View style={[styles.overlay, isOverlayOpen && styles.overlayOpen]}>
+        {isOverlayOpen && (
+          <Pressable
+            style={[
+              StyleSheet.absoluteFill,
+              { backgroundColor: theme.backdrop },
+            ]}
+            onPress={() => setCollapsed(true)}
+          />
+        )}
+        {sidebar}
+      </View>
+    </>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -168,6 +201,14 @@ const styles = StyleSheet.create({
     borderRightWidth: 1,
     overflow: "hidden",
   },
+  overlay: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    left: 0,
+    zIndex: 1,
+  },
+  overlayOpen: { right: 0 },
   inner: {
     flex: 1,
     paddingTop: 16,

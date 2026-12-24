@@ -3,9 +3,13 @@ import "@supabase/functions-js/edge-runtime.d.ts";
 import { withSupabase } from "@supabase/server";
 import { GoogleGenAI, Type } from "npm:@google/genai";
 import Groq from "npm:groq-sdk";
+import { generateWithFallback } from "../_shared/gemini.ts";
 
 const groq = new Groq({ apiKey: Deno.env.get("GROQ_API_KEY") });
 const ai = new GoogleGenAI({ apiKey: Deno.env.get("GEMINI_API_KEY") });
+
+// Bevorzugt das große Modell; die kleineren springen ein, wenn es überlastet ist
+const MODELS = ["gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
 
 // Gemeinsames Ausgabe-Schema für alle 7 Modi
 const responseSchema = {
@@ -118,12 +122,12 @@ export default {
     // 2. Transformation (Gemini)
     const contents =
       mode === "custom" ? promptFn(transcription.text, customInstruction) : promptFn(transcription.text);
-    const geminiResponse = await ai.models.generateContent({
-      model: "gemini-flash-latest",
-      contents,
-      config: { responseMimeType: "application/json", responseSchema },
-    });
-    const result = JSON.parse(geminiResponse.text);
+    const geminiResponse = await generateWithFallback(
+      (request) => ai.models.generateContent(request),
+      MODELS,
+      { contents, config: { responseMimeType: "application/json", responseSchema } },
+    );
+    const result = JSON.parse(geminiResponse.text ?? "");
 
     // 3. Ergebnis in der DB aktualisieren
     const { error: updateError } = await ctx.supabase

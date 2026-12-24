@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "transparent",
   },
-  cardDate: { fontSize: 12 },
+  cardDate: { fontSize: 12, flexShrink: 1 },
   cardTitle: { fontSize: 16, fontWeight: "700" },
   cardPreview: { fontSize: 14, lineHeight: 19 },
   status: { fontSize: 11 },

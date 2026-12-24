@@ -87,23 +87,25 @@ function MainLayout() {
           },
         ]}
       >
-        {canUseApp && (
-          <SidebarNavigation
-            activeTab={getActiveTab(pathname)}
-            onTabChange={openTab}
-            defaultCollapsed={width < 768}
-          />
-        )}
-        <View style={styles.content}>
-          <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Protected guard={canUseApp}>
-              <Stack.Screen name="(tabs)" />
-              <Stack.Screen name="note/[id]" />
-            </Stack.Protected>
-            <Stack.Protected guard={!canUseApp}>
-              <Stack.Screen name="login" />
-            </Stack.Protected>
-          </Stack>
+        <View style={styles.row}>
+          {canUseApp && (
+            <SidebarNavigation
+              activeTab={getActiveTab(pathname)}
+              onTabChange={openTab}
+              isNarrow={width < 768}
+            />
+          )}
+          <View style={styles.content}>
+            <Stack screenOptions={{ headerShown: false }}>
+              <Stack.Protected guard={canUseApp}>
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen name="note/[id]" />
+              </Stack.Protected>
+              <Stack.Protected guard={!canUseApp}>
+                <Stack.Screen name="login" />
+              </Stack.Protected>
+            </Stack>
+          </View>
         </View>
       </View>
       <StatusBar style={isDark ? "light" : "dark"} />
@@ -123,6 +125,7 @@ export default function RootLayout() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
-  container: { flex: 1, flexDirection: "row" },
+  container: { flex: 1 },
+  row: { flex: 1, flexDirection: "row" },
   content: { flex: 1 },
 });
