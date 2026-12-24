@@ -6,10 +6,10 @@ Gebaut mit Expo SDK 58, Expo Router und Supabase.
 
 ## Download
 
-**[Spoken für Android herunterladen (APK, Version 1.0.0)](https://expo.dev/accounts/cgd16/projects/Spoken/builds/69cd843e-696b-4986-b6b6-144d779664b5)**
+**[Spoken für Android herunterladen (APK)](https://github.com/CGD16/Spoken/releases/latest/download/spoken.apk)**
 
-Link auf dem Android-Handy öffnen, **Install** antippen und die Installation aus dieser
-Quelle erlauben. Danach mit E-Mail und Passwort anmelden oder ein Konto erstellen.
+Link auf dem Android-Handy öffnen, die geladene Datei antippen und die Installation aus
+dieser Quelle erlauben. Danach mit E-Mail und Passwort anmelden oder ein Konto erstellen.
 
 ## Funktionen
 
@@ -149,8 +149,18 @@ Gebaut wird mit den Diensten von Expo (EAS). Einmalig nötig: ein Konto auf
 3. Den angezeigten Link auf dem Android-Handy öffnen und die App installieren. Sie
    läuft ohne Expo Go und ohne PC.
 
-Nach Änderungen an der App neu bauen, über die alte Version installieren und den Link
-unter [Download](#download) ersetzen.
+### Neue Version veröffentlichen
+
+1. `version` in `app.json` erhöhen, zum Beispiel auf `1.0.1`, committen und pushen.
+2. APK bauen, herunterladen und in `spoken.apk` umbenennen. Nur mit diesem Namen
+   bleibt der Link unter [Download](#download) gültig.
+3. Release anlegen:
+
+   ```bash
+   gh release create v1.0.1 ~/Downloads/spoken.apk --title "Spoken 1.0.1" --notes "Was ist neu"
+   ```
+
+Die neue APK wird über die alte Version installiert.
 Änderungen an den Edge Functions wirken ohne neue APK. Das Profil steht in `eas.json`,
 die Kennung `com.cgd16.spoken` in `app.json`; sie muss gleich bleiben, sonst
 installiert Android eine zweite App.
