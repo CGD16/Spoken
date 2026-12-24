@@ -27,7 +27,13 @@
     "toLogin": "Already have an account? Log in",
     "confirmMail": "Almost done! Confirm your email address once (tap the link in the email), then log in here with your email and password.",
     "backToLogin": "Back to login",
-    "networkError": "The server cannot be reached. Please try again later."
+    "networkError": "The server cannot be reached. Please try again later.",
+    "forgotPassword": "Forgot password?",
+    "resetTitle": "Reset password",
+    "resetButton": "Request link",
+    "resetMail": "If there is an account with this email address, you will receive an email shortly. Open the link in it to set a new password.",
+    "newPasswordTitle": "Set a new password",
+    "resetLinkInvalid": "This link is invalid or has expired. Request a new one via “Forgot password?” on the login page."
   },
   "edit": {
     "title": "Edit title",

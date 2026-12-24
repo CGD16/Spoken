@@ -10,6 +10,7 @@ import {
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@/hooks/useTheme";
+import { requestPasswordReset } from "@/lib/account";
 import { supabase } from "@/lib/supabase";
 
 export default function LoginScreen() {
@@ -17,21 +18,30 @@ export default function LoginScreen() {
   const { theme } = useTheme();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [mode, setMode] = useState<"login" | "signup" | "reset">("login");
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [signupDone, setSignupDone] = useState(false);
+  const [mailSent, setMailSent] = useState(false);
 
   const isLogin = mode === "login";
+  const isReset = mode === "reset";
+
+  const switchMode = (next: typeof mode) => {
+    setMode(next);
+    setErrorMsg(null);
+    setMailSent(false);
+  };
 
   const submit = async () => {
     setErrorMsg(null);
     setLoading(true);
 
     const credentials = { email: email.trim(), password };
-    const { data, error } = isLogin
-      ? await supabase.auth.signInWithPassword(credentials)
-      : await supabase.auth.signUp(credentials);
+    const { data, error } = isReset
+      ? await requestPasswordReset(credentials.email)
+      : isLogin
+        ? await supabase.auth.signInWithPassword(credentials)
+        : await supabase.auth.signUp(credentials);
 
     setLoading(false);
 
@@ -44,9 +54,14 @@ export default function LoginScreen() {
       return;
     }
 
+    if (isReset) {
+      setMailSent(true);
+      return;
+    }
+
     // Ist "Confirm email" in Supabase aktiv, liefert signUp keinen Fehler, aber
     // auch noch keine Session, bis die Mail bestätigt wurde.
-    if (!isLogin && !data.session) setSignupDone(true);
+    if (!isLogin && data && "session" in data && !data.session) setMailSent(true);
     // Mit Session leitet Stack.Protected in app/_layout.tsx automatisch weiter.
   };
 
@@ -60,30 +75,34 @@ export default function LoginScreen() {
   ];
   const linkStyle = [styles.switchText, { color: theme.primary }];
 
-  if (signupDone) {
+  if (mailSent) {
     return (
       <View style={[styles.container, { backgroundColor: theme.background }]}>
         <Text style={[styles.text, { color: theme.text }]}>
-          {t("login.confirmMail")}
+          {t(isReset ? "login.resetMail" : "login.confirmMail")}
         </Text>
-        <Pressable
-          onPress={() => {
-            setSignupDone(false);
-            setMode("login");
-          }}
-        >
+        <Pressable onPress={() => switchMode("login")}>
           <Text style={linkStyle}>{t("login.backToLogin")}</Text>
         </Pressable>
       </View>
     );
   }
 
-  const submitLabel = t(isLogin ? "login.loginButton" : "login.signupTitle");
+  const title = {
+    login: t("login.loginTitle"),
+    signup: t("login.signupTitle"),
+    reset: t("login.resetTitle"),
+  }[mode];
+  const submitLabel = {
+    login: t("login.loginButton"),
+    signup: t("login.signupTitle"),
+    reset: t("login.resetButton"),
+  }[mode];
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
       <Text style={[styles.title, { color: theme.text }]}>
-        {t(isLogin ? "login.loginTitle" : "login.signupTitle")}
+        {title}
       </Text>
       {errorMsg && (
         <Text style={[styles.error, { color: theme.danger }]}>{errorMsg}</Text>
@@ -98,29 +117,35 @@ export default function LoginScreen() {
         autoComplete="email"
         keyboardType="email-address"
       />
-      <TextInput
-        style={inputStyle}
-        placeholder={t("login.password")}
-        placeholderTextColor={theme.textPlaceholder}
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-        autoCapitalize="none"
-      />
+      {!isReset && (
+        <TextInput
+          style={inputStyle}
+          placeholder={t("login.password")}
+          placeholderTextColor={theme.textPlaceholder}
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+          autoCapitalize="none"
+        />
+      )}
       <Button
         title={loading ? t("login.wait") : submitLabel}
         color={theme.primary}
         onPress={submit}
-        disabled={loading || !email.trim() || password.length < 6}
+        disabled={
+          loading || !email.trim() || (!isReset && password.length < 6)
+        }
       />
-      <Pressable
-        onPress={() => {
-          setMode(isLogin ? "signup" : "login");
-          setErrorMsg(null);
-        }}
-      >
+      {isLogin && (
+        <Pressable onPress={() => switchMode("reset")}>
+          <Text style={linkStyle}>{t("login.forgotPassword")}</Text>
+        </Pressable>
+      )}
+      <Pressable onPress={() => switchMode(isLogin ? "signup" : "login")}>
         <Text style={linkStyle}>
-          {t(isLogin ? "login.toSignup" : "login.toLogin")}
+          {isReset
+            ? t("login.backToLogin")
+            : t(isLogin ? "login.toSignup" : "login.toLogin")}
         </Text>
       </Pressable>
     </View>

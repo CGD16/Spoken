@@ -27,7 +27,13 @@
     "toLogin": "Schon ein Konto? Einloggen",
     "confirmMail": "Fast fertig! Bestätige einmalig deine E-Mail-Adresse (Link in der Mail antippen), danach kannst du dich hier mit E-Mail + Passwort einloggen.",
     "backToLogin": "Zurück zum Login",
-    "networkError": "Der Server ist nicht erreichbar. Bitte versuche es später erneut."
+    "networkError": "Der Server ist nicht erreichbar. Bitte versuche es später erneut.",
+    "forgotPassword": "Passwort vergessen?",
+    "resetTitle": "Passwort zurücksetzen",
+    "resetButton": "Link anfordern",
+    "resetMail": "Falls es ein Konto mit dieser E-Mail-Adresse gibt, bekommst du gleich eine Mail. Öffne den Link darin, um ein neues Passwort festzulegen.",
+    "newPasswordTitle": "Neues Passwort festlegen",
+    "resetLinkInvalid": "Dieser Link ist ungültig oder abgelaufen. Fordere beim Login über „Passwort vergessen?“ einen neuen an."
   },
   "edit": {
     "title": "Titel bearbeiten",

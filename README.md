@@ -138,6 +138,10 @@ The project needs:
   supabase functions deploy delete-account --use-api --project-ref <ref>
   ```
 
+- for “Forgot password?”: the address from `RESET_PASSWORD_URL` (`constants/config.ts`)
+  under **Authentication → URL Configuration → Redirect URLs**. The link in the email opens
+  this page in the browser, also for users of the Android app.
+
 ## Deployment
 
 The app is built with Expo's services (EAS). Needed once: an account on

@@ -8,6 +8,13 @@
  */
 export const LOGIN_ENABLED: boolean = true;
 
+/**
+ * Zielseite der Links aus der "Passwort vergessen"-Mail, auch für die Android-App.
+ * Muss in Supabase unter Authentication → URL Configuration → Redirect URLs stehen.
+ */
+export const RESET_PASSWORD_URL: string =
+  "https://cgd16.github.io/spoken/reset-password";
+
 /** Kontakt-Adresse in den Einstellungen. Leer: Der Eintrag ist ausgeblendet. */
 export const CONTACT_EMAIL: string = "";
 

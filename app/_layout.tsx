@@ -139,6 +139,7 @@ function MainLayout() {
                 <Stack.Screen name="login" />
               </Stack.Protected>
               <Stack.Screen name="privacy" />
+              <Stack.Screen name="reset-password" />
             </Stack>
           </View>
         </View>
