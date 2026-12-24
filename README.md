@@ -1,122 +1,127 @@
 # Spoken
 
-App für Sprachnotizen: aufnehmen, automatisch transkribieren (Groq Whisper) und
-mit Gemini umwandeln, zum Beispiel in eine To-Do-Liste oder einen Tagebucheintrag.
-Gebaut mit Expo SDK 58, Expo Router und Supabase.
+**English** · [Deutsch](README.de.md)
+
+A voice notes app: record, transcribe automatically (Groq Whisper) and convert with
+Gemini, for example into a to-do list or a diary entry.
+Built with Expo SDK 58, Expo Router and Supabase.
 
 ## Download
 
-**[Spoken für Android herunterladen (APK)](https://github.com/CGD16/Spoken/releases/latest/download/spoken.apk)**
+**[Download Spoken for Android (APK)](https://github.com/CGD16/Spoken/releases/latest/download/spoken.apk)**
 
-Link auf dem Android-Handy öffnen, die geladene Datei antippen und die Installation aus
-dieser Quelle erlauben. Danach mit E-Mail und Passwort anmelden oder ein Konto erstellen.
+Open the link on your Android phone, tap the downloaded file and allow installation from
+this source. Then log in with your email and password or create an account.
 
-## Funktionen
+The app starts in German. To switch, open **Einstellungen → Sprache** and choose
+**English**.
 
-- **Aufnehmen und umwandeln:** To-Do-Liste, Tagebucheintrag, Ideen-Notiz,
-  Nachrichten-Entwurf, besserer Stil, Blogartikel oder eine eigene Anweisung.
-  Aufnahmen lassen sich auch ohne Umwandlung speichern.
-- **Kategorien:** Notizen nach gewähltem Modus; nicht umgewandelte liegen unter
-  „Original“, „Alle“ zeigt jede Notiz.
-- **Tags:** Die KI vergibt sie, mehrere lassen sich als Filter kombinieren. Ein
-  Tipp auf einen Tag in einer Notiz öffnet die Tags-Seite mit diesem Filter.
-- **Suche:** Suchfeld auf allen Notizseiten; durchsucht Titel, Inhalt, Tags und
-  Transkript.
-- **Favoriten** und nachträgliches Bearbeiten von Titel, Tags und Ergebnis.
-- **Deutsch und Englisch:** Oberfläche in beiden Sprachen. Titel, Inhalt und Tags
-  von Notizen in einer anderen Sprache werden übersetzt.
-- **Auf allen Geräten gleich:** Notizen, Vorlagen und Einstellungen hängen am Konto.
-- **Papierkorb:** Gelöschte Notizen lassen sich wiederherstellen und verschwinden
-  nach 7, 30 oder 90 Tagen (oder nie) endgültig.
-- **Eigene Vorlagen:** eigene Anweisungen speichern, z. B. für Einkaufslisten. In der
-  Seitenleiste unter „Favoriten“ aufklappen; jede Vorlage zeigt ihre Notizen und
-  wandelt neue Aufnahmen dort direkt um.
-- **Einstellungen:** Aufnahmesprache, Standardmodus, Aussehen, Formate, Export
-  (Markdown/Text), Audio nach Umwandlung löschen, Konto.
+## Features
 
-Abgelaufene Notizen im Papierkorb werden beim Start der App gelöscht, nicht
-automatisch auf dem Server.
+- **Record and convert:** to-do list, diary entry, idea note, message draft, improved
+  style, blog post or your own instruction. Recordings can also be saved without
+  converting them.
+- **Categories:** notes by selected mode; unconverted notes are under “Original”, and
+  “All” shows every note.
+- **Tags:** assigned by the AI; several can be combined as a filter. Tapping a tag in a
+  note opens the Tags page with that filter.
+- **Search:** a search field on all note pages; searches title, content, tags and
+  transcript.
+- **Favorites** and later editing of title, tags and result.
+- **German and English:** the interface is available in both languages. Title, content
+  and tags of notes in another language are translated.
+- **The same on every device:** notes, templates and settings belong to your account.
+- **Trash:** deleted notes can be restored and are permanently removed after 7, 30 or 90
+  days (or never).
+- **My templates:** save your own instructions, e.g. for shopping lists. Expand them in
+  the sidebar below “Favorites”; each template shows its notes and converts new
+  recordings made there right away.
+- **Settings:** recording language, default mode, appearance, formats, export
+  (Markdown/text), deleting audio after converting, account.
 
-## Bedienung
+Expired notes in the trash are deleted when the app starts, not automatically on the
+server.
 
-### Notiz aufnehmen
+## Usage
 
-1. Auf der Seite **Notizen** unten rechts auf das Mikrofon tippen. Beim ersten Mal
-   den Mikrofonzugriff erlauben.
-2. Sprechen und zum Beenden noch einmal auf das Mikrofon tippen. Zum Verwerfen das
-   Mikrofon während der Aufnahme nach links ziehen und loslassen.
-3. Auswählen, was aus der Aufnahme werden soll, zum Beispiel **To-Do-Liste**. Bei
-   **Eigener Modus** eine eigene Anweisung eingeben und auf **Anwenden** tippen.
+### Record a note
 
-Die Auswahl entfällt, wenn unter **Einstellungen → Nach der Aufnahme** ein fester
-Modus gewählt ist oder die Aufnahme auf der Seite einer eigenen Vorlage startet.
+1. On the **Notes** page, tap the microphone at the bottom right. Allow microphone
+   access the first time.
+2. Speak, then tap the microphone again to stop. To discard the recording, drag the
+   microphone to the left while recording and let go.
+3. Choose what the recording should become, for example **To-do list**. For
+   **Custom mode**, enter your own instruction and tap **Apply**.
 
-Wer **Ohne Umwandlung speichern** wählt oder die Auswahl schließt, behält die
-Aufnahme als Original und kann sie später umwandeln.
+This choice is skipped if a fixed mode is set under **Settings → After recording** or if
+you start the recording on the page of one of your templates.
 
-### Mit Notizen arbeiten
+If you choose **Save without converting** or close the selection, the recording is kept
+as an original and can be converted later.
 
-| Aktion | So geht es |
+### Work with notes
+
+| Action | How |
 | --- | --- |
-| Ganz lesen und Aufnahme anhören | Auf die Notiz tippen |
-| Als Favorit markieren | Stern antippen |
-| Titel, Tags oder Ergebnis ändern | Stift antippen |
-| In den Papierkorb verschieben | Stift antippen, dann **Löschen** |
-| Wiederherstellen oder endgültig löschen | Seite **Papierkorb** öffnen |
-| Umwandeln oder anders umwandeln | Drei Punkte antippen und Modus wählen |
+| Read in full and play the recording | Tap the note |
+| Mark as favorite | Tap the star |
+| Change title, tags or result | Tap the pencil |
+| Move to trash | Tap the pencil, then **Delete** |
+| Restore or delete permanently | Open the **Trash** page |
+| Convert or convert differently | Tap the three dots and choose a mode |
 
-Erneutes Umwandeln ersetzt Titel, Ergebnis und Tags, auch von Hand geänderte.
+Converting again replaces title, result and tags, including manual changes.
 
-### Notizen wiederfinden
+### Find notes
 
-- **Suchfeld:** ein oder mehrere Wörter eingeben; angezeigt werden Notizen, die alle
-  Wörter enthalten. Das ✕ leert das Feld.
-- **Kategorien:** oben eine Kategorie antippen. Die Zahl zeigt, wie viele Notizen
-  darin liegen.
-- **Tags:** einen oder mehrere Tags antippen; angezeigt werden Notizen, die alle
-  gewählten Tags haben. Ein Tipp auf einen gewählten Tag entfernt ihn wieder.
-- **Favoriten:** alle Notizen mit Stern.
-- **Eigene Vorlagen:** in der Seitenleiste aufklappen und eine Vorlage antippen.
+- **Search field:** enter one or more words; notes containing all of them are shown. The
+  ✕ clears the field.
+- **Categories:** tap a category at the top. The number shows how many notes it
+  contains.
+- **Tags:** tap one or more tags; notes that have all selected tags are shown. Tap a
+  selected tag again to remove it.
+- **Favorites:** all notes with a star.
+- **My templates:** expand them in the sidebar and tap a template.
 
-Die neueste Notiz steht immer oben. Das Menüsymbol oben links klappt die
-Seitenleiste ein und aus. In der Handy-App ist sie im Hochformat ausgeblendet, bis man
-das Menüsymbol antippt.
+The newest note is always at the top. The menu icon at the top left expands and collapses
+the sidebar. In the phone app, the sidebar is hidden in portrait mode until you tap the
+menu icon.
 
-### Sprache und Aussehen
+### Language and appearance
 
-Unter **Einstellungen** lassen sich Dunkelmodus, Farbthema, Sprache sowie Datums- und
-Uhrzeitformat ändern. Notizen in einer anderen Sprache erscheinen kurz im Original,
-bis die Übersetzung fertig ist.
+Under **Settings** you can change dark mode, color theme, language, and the date and time
+format. Notes in another language briefly appear in the original until the translation is
+ready.
 
-## Einrichtung
+## Setup
 
 1. `npm install`
-2. `.env` im Projektordner anlegen:
+2. Create `.env` in the project folder:
 
    ```
    EXPO_PUBLIC_SUPABASE_URL=...
    EXPO_PUBLIC_SUPABASE_ANON_KEY=...
-   # nur für scripts/poc
+   # only for scripts/poc
    GROQ_API_KEY=...
    GEMINI_API_KEY=...
    ```
 
-3. `npm start`, danach `w` für den Browser oder `a` für Android drücken. Auf dem
-   Handy den QR-Code mit Expo Go scannen; Handy und PC müssen im selben WLAN sein.
+3. Run `npm start`, then press `w` for the browser or `a` for Android. On a phone, scan
+   the QR code with Expo Go; phone and computer must be on the same Wi-Fi network.
 
 ### Supabase
 
-Das Projekt braucht:
+The project needs:
 
-- die Tabelle `notes` mit RLS, sodass jeder nur die eigenen Notizen sieht. Das
-  Grundschema liegt nicht im Repo.
-- den privaten Storage-Bucket `voice-notes` mit Regeln, nach denen jeder nur im
-  Ordner mit der eigenen Benutzer-ID lesen und hochladen darf
-- alle Dateien aus `supabase/migrations`, der Reihe nach und vor den Edge Functions
-  eingespielt. Sie ergänzen Spalten in `notes`, die Löschregel für Aufnahmen, die
-  Tabelle `user_settings` und Realtime.
-- die Secrets `GROQ_API_KEY` und `GEMINI_API_KEY`
-- die Edge Functions, veröffentlicht mit:
+- the `notes` table with RLS so that users only see their own notes. The base schema is
+  not in this repository.
+- the private storage bucket `voice-notes` with policies that only let users read and
+  upload in the folder named after their own user ID
+- all files from `supabase/migrations`, applied in order and before the Edge Functions.
+  They add columns to `notes`, the delete policy for recordings, the `user_settings`
+  table and Realtime.
+- the secrets `GROQ_API_KEY` and `GEMINI_API_KEY`
+- the Edge Functions, deployed with:
 
   ```bash
   supabase functions deploy process-note --use-api --project-ref <ref>
@@ -124,15 +129,14 @@ Das Projekt braucht:
   supabase functions deploy delete-account --use-api --project-ref <ref>
   ```
 
-## Bereitstellen
+## Deployment
 
-Gebaut wird mit den Diensten von Expo (EAS). Einmalig nötig: ein Konto auf
-[expo.dev](https://expo.dev), `npm install -g eas-cli` und `eas login`.
+The app is built with Expo's services (EAS). Needed once: an account on
+[expo.dev](https://expo.dev), `npm install -g eas-cli` and `eas login`.
 
-### Android-App (APK)
+### Android app (APK)
 
-1. Einmalig die Supabase-Werte bei Expo hinterlegen, denn `.env` wird nicht
-   hochgeladen:
+1. Store the Supabase values with Expo once, because `.env` is not uploaded:
 
    ```bash
    source .env
@@ -140,95 +144,92 @@ Gebaut wird mit den Diensten von Expo (EAS). Einmalig nötig: ein Konto auf
    eas env:set preview --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "$EXPO_PUBLIC_SUPABASE_ANON_KEY" --visibility plaintext
    ```
 
-2. APK bauen:
+2. Build the APK:
 
    ```bash
    eas build -p android --profile preview
    ```
 
-3. Den angezeigten Link auf dem Android-Handy öffnen und die App installieren. Sie
-   läuft ohne Expo Go und ohne PC.
+3. Open the link shown on your Android phone and install the app. It runs without Expo Go
+   and without a computer.
 
-### Neue Version veröffentlichen
+### Publish a new version
 
-1. `version` in `app.json` erhöhen, zum Beispiel auf `1.0.1`, committen und pushen.
-2. APK bauen, herunterladen und in `spoken.apk` umbenennen. Nur mit diesem Namen
-   bleibt der Link unter [Download](#download) gültig.
-3. Release anlegen:
+1. Increase `version` in `app.json`, for example to `1.0.1`, then commit and push.
+2. Build the APK, download it and rename it to `spoken.apk`. The link under
+   [Download](#download) only stays valid with this name.
+3. Create the release:
 
    ```bash
-   gh release create v1.0.1 ~/Downloads/spoken.apk --title "Spoken 1.0.1" --notes "Was ist neu"
+   gh release create v1.0.1 ~/Downloads/spoken.apk --title "Spoken 1.0.1" --notes "What's new"
    ```
 
-Die neue APK wird über die alte Version installiert.
-Änderungen an den Edge Functions wirken ohne neue APK. Das Profil steht in `eas.json`,
-die Kennung `com.cgd16.spoken` in `app.json`; sie muss gleich bleiben, sonst
-installiert Android eine zweite App.
+The new APK is installed over the old version. Changes to the Edge Functions take effect
+without a new APK. The build profile is in `eas.json`, the package ID `com.cgd16.spoken`
+in `app.json`; the ID must stay the same, otherwise Android installs a second app.
 
-### Webversion
+### Web version
 
 ```bash
 npx expo export --platform web
 eas deploy --prod
 ```
 
-Der Export übernimmt die Werte aus der lokalen `.env`.
+The export uses the values from the local `.env`.
 
 ## Login
 
-Mit demselben Konto (E-Mail und Passwort) erscheinen auf jedem Gerät dieselben
-Notizen, Vorlagen und Einstellungen. Änderungen kommen über Supabase Realtime sofort
-an, sonst beim Zurückkehren in die App. Einstellungen liegen in `user_settings`;
-offline geänderte werden später hochgeladen (`utils/settings.ts`).
+The same account (email and password) shows the same notes, templates and settings on every
+device. Changes arrive immediately via Supabase Realtime, otherwise when you return to the
+app. Settings are stored in `user_settings`; changes made offline are uploaded later
+(`utils/settings.ts`).
 
-Zum Entwickeln ohne Login lässt sich `LOGIN_ENABLED` in `constants/config.ts` auf
-`false` setzen. Dafür muss in Supabase „Allow anonymous sign-ins“ aktiv sein; jedes
-Gerät bekommt dann einen eigenen Testbenutzer.
+To develop without logging in, set `LOGIN_ENABLED` in `constants/config.ts` to `false`.
+This requires “Allow anonymous sign-ins” in Supabase; each device then gets its own test
+user.
 
-Vor der Veröffentlichung `CONTACT_EMAIL` und `PRIVACY_POLICY_URL` in derselben Datei
-eintragen.
+Before a public launch, fill in `CONTACT_EMAIL` and `PRIVACY_POLICY_URL` in the same file.
 
-## Verarbeitung
+## Processing
 
-`process-note` transkribiert mit Groq Whisper und wandelt dann mit Gemini um. Schnelle
-Modelle kommen zuerst; antwortet eines nicht oder fehlerhaft, folgt das nächste
-(`supabase/functions/_shared/gemini.ts`). Schlägt alles fehl, steht im Terminal der
-Schritt, zum Beispiel „Transkription: …“.
+`process-note` transcribes with Groq Whisper and then converts with Gemini. Fast models
+come first; if one does not respond or returns an error, the next one is tried
+(`supabase/functions/_shared/gemini.ts`). If everything fails, the terminal shows the
+step in German, for example “Transkription: …” (transcription).
 
-## Übersetzung
+## Translation
 
-Das Original bleibt immer erhalten. Übersetzungen liegen in
-`notes.translations` und werden nur neu erstellt, wenn sich das Original ändert.
-Wer eine übersetzte Notiz bearbeitet, ändert nur diese Fassung; eine
-spätere Änderung am Original überschreibt sie. Das Transkript wird nicht übersetzt.
+The original is always kept. Translations are stored in `notes.translations` and are only
+recreated when the original changes. Editing a translated note changes only that version; a
+later change to the original overwrites it. The transcript is not translated.
 
-## Befehle
+## Commands
 
-| Befehl | Zweck |
+| Command | Purpose |
 | --- | --- |
-| `npm start` | Entwicklungsserver starten |
-| `npm run web` | Direkt im Browser starten |
-| `npm run lint` | Code mit ESLint prüfen |
-| `npm run typecheck` | TypeScript prüfen |
-| `eas build -p android --profile preview` | APK mit Download-Link bauen |
+| `npm start` | Start the development server |
+| `npm run web` | Start directly in the browser |
+| `npm run lint` | Check the code with ESLint |
+| `npm run typecheck` | Check TypeScript |
+| `eas build -p android --profile preview` | Build an APK with a download link |
 
-## Struktur
+## Structure
 
-| Ordner | Inhalt |
+| Folder | Contents |
 | --- | --- |
-| `app/` | Seiten (Expo Router); `_layout.tsx` regelt Login-Schutz und Sidebar |
-| `components/notes/` | Notizliste, Karte, Aufnahme, Filter, Bearbeitungsdialoge |
+| `app/` | Pages (Expo Router); `_layout.tsx` handles login protection and the sidebar |
+| `components/notes/` | Note list, card, recording, filters, edit dialogs |
 | `components/navigation/` | Sidebar |
-| `components/settings/` | Konto-Bereich der Einstellungen |
-| `components/templates/` | Dialog für eigene Vorlagen |
-| `components/ui/` | Allgemeine Bausteine, z. B. Suchfeld, Chip und Einstellungszeilen |
-| `constants/` | Farbthemen, Kategorien, Login-Schalter, Kontaktdaten |
-| `context/` | Anmeldung (`AuthContext`) und Einstellungen (`SettingsContext`) |
+| `components/settings/` | Account section of the settings |
+| `components/templates/` | Dialog for your own templates |
+| `components/ui/` | General building blocks, e.g. search field, chip and settings rows |
+| `constants/` | Color themes, categories, login switch, contact details |
+| `context/` | Authentication (`AuthContext`) and settings (`SettingsContext`) |
 | `hooks/` | `useNotes`, `useLiveReload`, `useTagSelection`, `useTheme` |
-| `lib/` | Supabase-Client, Zugriffe auf Notizen, Konto und Einstellungen, Live-Änderungen, Übersetzung, Teilen, i18n-Setup |
-| `locales/` | Texte der Oberfläche auf Deutsch und Englisch |
-| `types/` | Gemeinsame TypeScript-Typen |
-| `utils/` | Datumsformat, Suche, Tags, Export, Papierkorb-Frist, Abgleich-Logik |
-| `supabase/functions/` | Edge Functions `process-note`, `translate-notes` und `delete-account` (Deno); `_shared/` für gemeinsamen Code |
-| `supabase/migrations/` | Änderungen an der Datenbank |
-| `scripts/poc/` | Testskripte aus der Prototyp-Phase |
+| `lib/` | Supabase client, access to notes, account and settings, live changes, translation, sharing, i18n setup |
+| `locales/` | Interface texts in German and English |
+| `types/` | Shared TypeScript types |
+| `utils/` | Date format, search, tags, export, trash retention, sync logic |
+| `supabase/functions/` | Edge Functions `process-note`, `translate-notes` and `delete-account` (Deno); `_shared/` for shared code |
+| `supabase/migrations/` | Database changes |
+| `scripts/poc/` | Test scripts from the prototype phase |
