@@ -6,14 +6,23 @@ A voice notes app: record, transcribe automatically (Groq Whisper) and convert w
 Gemini, for example into a to-do list or a diary entry.
 Built with Expo SDK 58, Expo Router and Supabase.
 
-## Download
+## Use Spoken
+
+### In the browser
+
+**[Open Spoken in the browser](https://cgd16.github.io/spoken/)**
+
+Nothing to install; works on computers and phones. Log in with your email and password or
+create an account, and allow microphone access for your first recording.
+
+### Download
 
 **[Download Spoken for Android (APK)](https://github.com/CGD16/Spoken/releases/latest/download/spoken.apk)**
 
 Open the link on your Android phone, tap the downloaded file and allow installation from
 this source. Then log in with your email and password or create an account.
 
-The app starts in German. To switch, open **Einstellungen → Sprache** and choose
+Both versions start in German. To switch, open **Einstellungen → Sprache** and choose
 **English**.
 
 ## Features
@@ -170,12 +179,18 @@ in `app.json`; the ID must stay the same, otherwise Android installs a second ap
 
 ### Web version
 
+The web version runs on GitHub Pages at <https://cgd16.github.io/spoken/>. Every push to
+`main` that changes the app publishes it again (`.github/workflows/deploy-web.yml`). It can
+also be started by hand:
+
 ```bash
-npx expo export --platform web
-eas deploy --prod
+gh workflow run deploy-web.yml
 ```
 
-The export uses the values from the local `.env`.
+- The Supabase values are stored as variables in the GitHub repository (**Settings →
+  Secrets and variables → Actions → Variables**), because `.env` is not uploaded.
+- `baseUrl` in `app.json` must match the repository name exactly, including upper and lower
+  case.
 
 ## Login
 

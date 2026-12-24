@@ -52,6 +52,7 @@
       "expo-sharing"
     ],
     "experiments": {
+      "baseUrl": "/spoken",
       "typedRoutes": true,
       "reactCompiler": true
     },

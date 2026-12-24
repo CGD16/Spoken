@@ -6,7 +6,16 @@ App für Sprachnotizen: aufnehmen, automatisch transkribieren (Groq Whisper) und
 mit Gemini umwandeln, zum Beispiel in eine To-Do-Liste oder einen Tagebucheintrag.
 Gebaut mit Expo SDK 58, Expo Router und Supabase.
 
-## Download
+## Spoken nutzen
+
+### Im Browser
+
+**[Spoken im Browser öffnen](https://cgd16.github.io/spoken/)**
+
+Ohne Installation, am Computer und auf dem Handy. Mit E-Mail und Passwort anmelden oder
+ein Konto erstellen und bei der ersten Aufnahme den Mikrofonzugriff erlauben.
+
+### Download
 
 **[Spoken für Android herunterladen (APK)](https://github.com/CGD16/Spoken/releases/latest/download/spoken.apk)**
 
@@ -169,12 +178,18 @@ installiert Android eine zweite App.
 
 ### Webversion
 
+Die Webversion läuft über GitHub Pages unter <https://cgd16.github.io/spoken/>. Jeder Push
+auf `main`, der die App ändert, veröffentlicht sie neu (`.github/workflows/deploy-web.yml`).
+Von Hand geht es so:
+
 ```bash
-npx expo export --platform web
-eas deploy --prod
+gh workflow run deploy-web.yml
 ```
 
-Der Export übernimmt die Werte aus der lokalen `.env`.
+- Die Supabase-Werte liegen als Variablen im GitHub-Repo (**Settings → Secrets and
+  variables → Actions → Variables**), denn `.env` wird nicht hochgeladen.
+- `baseUrl` in `app.json` muss genau dem Namen des Repos entsprechen, auch in Groß- und
+  Kleinschreibung.
 
 ## Login
 
