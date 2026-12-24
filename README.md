@@ -16,17 +16,19 @@ Gebaut mit Expo SDK 58, Expo Router und Supabase.
 - **Suche:** Suchfeld auf allen Notizseiten; durchsucht Titel, Inhalt, Tags und
   Transkript.
 - **Favoriten** und nachträgliches Bearbeiten von Titel, Tags und Ergebnis.
-- **Deutsch und Englisch:** Auf Englisch werden auch Titel, Inhalt und Tags der
-  Notizen übersetzt.
+- **Deutsch und Englisch:** Oberfläche in beiden Sprachen. Titel, Inhalt und Tags
+  von Notizen in einer anderen Sprache werden übersetzt.
+- **Auf allen Geräten gleich:** Notizen, Vorlagen und Einstellungen hängen am Konto.
 - **Papierkorb:** Gelöschte Notizen lassen sich wiederherstellen und verschwinden
   nach 7, 30 oder 90 Tagen (oder nie) endgültig.
 - **Eigene Vorlagen:** eigene Anweisungen speichern, z. B. für Einkaufslisten. In der
   Seitenleiste unter „Favoriten“ aufklappen; jede Vorlage zeigt ihre Notizen und
   wandelt neue Aufnahmen dort direkt um.
-- **Einstellungen:** Aufnahmesprache, Standardmodus, Aussehen, Formate, Export (Markdown/Text), Audio nach Umwandlung löschen, Konto.
+- **Einstellungen:** Aufnahmesprache, Standardmodus, Aussehen, Formate, Export
+  (Markdown/Text), Audio nach Umwandlung löschen, Konto.
 
-Der Papierkorb wird beim
-Start der App geleert, nicht auf dem Server.
+Abgelaufene Notizen im Papierkorb werden beim Start der App gelöscht, nicht
+automatisch auf dem Server.
 
 ## Bedienung
 
@@ -38,6 +40,9 @@ Start der App geleert, nicht auf dem Server.
    Mikrofon während der Aufnahme nach links ziehen und loslassen.
 3. Auswählen, was aus der Aufnahme werden soll, zum Beispiel **To-Do-Liste**. Bei
    **Eigener Modus** eine eigene Anweisung eingeben und auf **Anwenden** tippen.
+
+Die Auswahl entfällt, wenn unter **Einstellungen → Nach der Aufnahme** ein fester
+Modus gewählt ist oder die Aufnahme auf der Seite einer eigenen Vorlage startet.
 
 Wer **Ohne Umwandlung speichern** wählt oder die Auswahl schließt, behält die
 Aufnahme als Original und kann sie später umwandeln.
@@ -64,9 +69,11 @@ Erneutes Umwandeln ersetzt Titel, Ergebnis und Tags, auch von Hand geänderte.
 - **Tags:** einen oder mehrere Tags antippen; angezeigt werden Notizen, die alle
   gewählten Tags haben. Ein Tipp auf einen gewählten Tag entfernt ihn wieder.
 - **Favoriten:** alle Notizen mit Stern.
+- **Eigene Vorlagen:** in der Seitenleiste aufklappen und eine Vorlage antippen.
 
 Die neueste Notiz steht immer oben. Das Menüsymbol oben links klappt die
-Seitenleiste ein und aus; in der Handy-App ist sie sonst ganz ausgeblendet.
+Seitenleiste ein und aus. In der Handy-App ist sie im Hochformat ausgeblendet, bis man
+das Menüsymbol antippt.
 
 ### Sprache und Aussehen
 
@@ -87,17 +94,20 @@ bis die Übersetzung fertig ist.
    GEMINI_API_KEY=...
    ```
 
-3. `npm start`, danach `w` für den Browser oder `a` für Android drücken
+3. `npm start`, danach `w` für den Browser oder `a` für Android drücken. Auf dem
+   Handy den QR-Code mit Expo Go scannen; Handy und PC müssen im selben WLAN sein.
 
 ### Supabase
 
 Das Projekt braucht:
 
 - die Tabelle `notes` mit RLS, sodass jeder nur die eigenen Notizen sieht. Das
-  Grundschema liegt nicht im Repo; `supabase/migrations` enthält nur die
-  Erweiterungen (`translations`, `deleted_at`, `language`, `template_id`). Migrationen vor den
-  Edge Functions einspielen.
-- den privaten Storage-Bucket `voice-notes`
+  Grundschema liegt nicht im Repo.
+- den privaten Storage-Bucket `voice-notes` mit Regeln, nach denen jeder nur im
+  Ordner mit der eigenen Benutzer-ID lesen und hochladen darf
+- alle Dateien aus `supabase/migrations`, der Reihe nach und vor den Edge Functions
+  eingespielt. Sie ergänzen Spalten in `notes`, die Löschregel für Aufnahmen, die
+  Tabelle `user_settings` und Realtime.
 - die Secrets `GROQ_API_KEY` und `GEMINI_API_KEY`
 - die Edge Functions, veröffentlicht mit:
 
@@ -120,6 +130,13 @@ Gerät bekommt dann einen eigenen Testbenutzer.
 
 Vor der Veröffentlichung `CONTACT_EMAIL` und `PRIVACY_POLICY_URL` in derselben Datei
 eintragen.
+
+## Verarbeitung
+
+`process-note` transkribiert mit Groq Whisper und wandelt dann mit Gemini um. Schnelle
+Modelle kommen zuerst; antwortet eines nicht oder fehlerhaft, folgt das nächste
+(`supabase/functions/_shared/gemini.ts`). Schlägt alles fehl, steht im Terminal der
+Schritt, zum Beispiel „Transkription: …“.
 
 ## Übersetzung
 
@@ -144,16 +161,16 @@ spätere Änderung am Original überschreibt sie. Das Transkript wird nicht übe
 | `app/` | Seiten (Expo Router); `_layout.tsx` regelt Login-Schutz und Sidebar |
 | `components/notes/` | Notizliste, Karte, Aufnahme, Filter, Bearbeitungsdialoge |
 | `components/navigation/` | Sidebar |
-| `components/settings/` | Konto |
+| `components/settings/` | Konto-Bereich der Einstellungen |
 | `components/templates/` | Dialog für eigene Vorlagen |
-| `components/ui/` | Allgemeine Bausteine, z. B. Suchfeld und Chip |
-| `constants/` | Farbthemen, Kategorien, Login-Schalter |
+| `components/ui/` | Allgemeine Bausteine, z. B. Suchfeld, Chip und Einstellungszeilen |
+| `constants/` | Farbthemen, Kategorien, Login-Schalter, Kontaktdaten |
 | `context/` | Anmeldung (`AuthContext`) und Einstellungen (`SettingsContext`) |
-| `hooks/` | `useNotes`, `useTagSelection`, `useTheme` |
-| `lib/` | Supabase-Client, Notizen-Zugriffe, Übersetzung der Notizen, i18n-Setup |
+| `hooks/` | `useNotes`, `useLiveReload`, `useTagSelection`, `useTheme` |
+| `lib/` | Supabase-Client, Zugriffe auf Notizen, Konto und Einstellungen, Live-Änderungen, Übersetzung, Teilen, i18n-Setup |
 | `locales/` | Texte der Oberfläche auf Deutsch und Englisch |
 | `types/` | Gemeinsame TypeScript-Typen |
-| `utils/` | Datumsformat, Suche, Tag-Auswertung |
-| `supabase/functions/` | Edge Functions `process-note`, `translate-notes` und `delete-account` (Deno) |
+| `utils/` | Datumsformat, Suche, Tags, Export, Papierkorb-Frist, Abgleich-Logik |
+| `supabase/functions/` | Edge Functions `process-note`, `translate-notes` und `delete-account` (Deno); `_shared/` für gemeinsamen Code |
 | `supabase/migrations/` | Änderungen an der Datenbank |
 | `scripts/poc/` | Testskripte aus der Prototyp-Phase |
