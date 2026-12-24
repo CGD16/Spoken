@@ -4,6 +4,13 @@ App für Sprachnotizen: aufnehmen, automatisch transkribieren (Groq Whisper) und
 mit Gemini umwandeln, zum Beispiel in eine To-Do-Liste oder einen Tagebucheintrag.
 Gebaut mit Expo SDK 58, Expo Router und Supabase.
 
+## Download
+
+**[Spoken für Android herunterladen (APK, Version 1.0.0)](https://expo.dev/accounts/cgd16/projects/Spoken/builds/69cd843e-696b-4986-b6b6-144d779664b5)**
+
+Link auf dem Android-Handy öffnen, **Install** antippen und die Installation aus dieser
+Quelle erlauben. Danach mit E-Mail und Passwort anmelden oder ein Konto erstellen.
+
 ## Funktionen
 
 - **Aufnehmen und umwandeln:** To-Do-Liste, Tagebucheintrag, Ideen-Notiz,
@@ -117,6 +124,46 @@ Das Projekt braucht:
   supabase functions deploy delete-account --use-api --project-ref <ref>
   ```
 
+## Bereitstellen
+
+Gebaut wird mit den Diensten von Expo (EAS). Einmalig nötig: ein Konto auf
+[expo.dev](https://expo.dev), `npm install -g eas-cli` und `eas login`.
+
+### Android-App (APK)
+
+1. Einmalig die Supabase-Werte bei Expo hinterlegen, denn `.env` wird nicht
+   hochgeladen:
+
+   ```bash
+   source .env
+   eas env:set preview --name EXPO_PUBLIC_SUPABASE_URL --value "$EXPO_PUBLIC_SUPABASE_URL" --visibility plaintext
+   eas env:set preview --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "$EXPO_PUBLIC_SUPABASE_ANON_KEY" --visibility plaintext
+   ```
+
+2. APK bauen:
+
+   ```bash
+   eas build -p android --profile preview
+   ```
+
+3. Den angezeigten Link auf dem Android-Handy öffnen und die App installieren. Sie
+   läuft ohne Expo Go und ohne PC.
+
+Nach Änderungen an der App neu bauen, über die alte Version installieren und den Link
+unter [Download](#download) ersetzen.
+Änderungen an den Edge Functions wirken ohne neue APK. Das Profil steht in `eas.json`,
+die Kennung `com.cgd16.spoken` in `app.json`; sie muss gleich bleiben, sonst
+installiert Android eine zweite App.
+
+### Webversion
+
+```bash
+npx expo export --platform web
+eas deploy --prod
+```
+
+Der Export übernimmt die Werte aus der lokalen `.env`.
+
 ## Login
 
 Mit demselben Konto (E-Mail und Passwort) erscheinen auf jedem Gerät dieselben
@@ -153,6 +200,7 @@ spätere Änderung am Original überschreibt sie. Das Transkript wird nicht übe
 | `npm run web` | Direkt im Browser starten |
 | `npm run lint` | Code mit ESLint prüfen |
 | `npm run typecheck` | TypeScript prüfen |
+| `eas build -p android --profile preview` | APK mit Download-Link bauen |
 
 ## Struktur
 
