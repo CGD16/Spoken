@@ -67,15 +67,8 @@ export default function MicConsentDialog({ visible, onAnswer }: Props) {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 16, gap: 4 },
-  // Rechts bleibt Platz für das x
-  title: {
-    fontSize: 17,
-    fontWeight: "700",
-    paddingLeft: 12,
-    paddingRight: 36,
-    paddingTop: 4,
-  },
+  content: { padding: 16, paddingTop: 4, gap: 4 },
+  title: { fontSize: 17, fontWeight: "700", paddingHorizontal: 12 },
   hint: {
     fontSize: 13,
     lineHeight: 18,

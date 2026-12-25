@@ -148,7 +148,7 @@ export default function EditMenu({
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 16, gap: 4 },
+  content: { padding: 16, paddingTop: 4, gap: 4 },
   option: {
     flexDirection: "row",
     alignItems: "center",
