@@ -24,6 +24,13 @@ dieser Quelle erlauben. Danach mit E-Mail und Passwort anmelden oder ein Konto e
 
 ## Versionen
 
+### 1.0.2
+
+- **Neues Aussehen:** Die Modus-Auswahl und das Bearbeiten-Menü schweben als Milchglas-Karte
+  vor dem unscharfen Hintergrund (auf Android ab Version 12). Ein x schließt sie.
+- **Mikrofon-Erlaubnis:** Spoken fragt vor der Aufnahme: immer erlauben, für diese Sitzung
+  oder nur dieses Mal. Die Wahl lässt sich in den Einstellungen ändern.
+
 ### 1.0.1
 
 - **Passwort vergessen:** Auf der Login-Seite lässt sich ein Link per E-Mail anfordern,

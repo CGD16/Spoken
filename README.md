@@ -27,6 +27,13 @@ Both versions start in German. To switch, open **Einstellungen → Sprache** and
 
 ## Versions
 
+### 1.0.2
+
+- **New look:** the mode selection and the edit menu float as frosted glass cards in front
+  of the blurred background (on Android from version 12). An x closes them.
+- **Microphone permission:** Spoken asks before recording: always allow, for this session or
+  only this time. You can change your choice in the settings.
+
 ### 1.0.1
 
 - **Forgot password:** request a link by email on the login page to set a new password.
