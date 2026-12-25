@@ -3,7 +3,8 @@
     "save": "Speichern",
     "cancel": "Abbrechen",
     "delete": "Löschen",
-    "back": "Zurück"
+    "back": "Zurück",
+    "close": "Schließen"
   },
   "errors": {
     "load": "Notizen konnten nicht geladen werden. Tippe, um es erneut zu versuchen.",

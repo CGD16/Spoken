@@ -3,7 +3,8 @@
     "save": "Save",
     "cancel": "Cancel",
     "delete": "Delete",
-    "back": "Back"
+    "back": "Back",
+    "close": "Close"
   },
   "errors": {
     "load": "Could not load notes. Tap to try again.",

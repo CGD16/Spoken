@@ -12,8 +12,9 @@ import {
   useRouter,
   type Href,
 } from "expo-router";
+import { BlurTargetView } from "expo-blur";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
+import { useEffect, useRef, type ComponentRef } from "react";
 import {
   ActivityIndicator,
   Platform,
@@ -25,6 +26,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import SidebarNavigation from "@/components/navigation/SidebarNavigation";
 import { LOGIN_ENABLED } from "@/constants/config";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
+import { BlurTargetContext } from "@/context/BlurTargetContext";
 import { SettingsProvider, useSettings } from "@/context/SettingsContext";
 import { useTheme } from "@/hooks/useTheme";
 import { purgeTrash } from "@/lib/notes";
@@ -59,6 +61,7 @@ function MainLayout() {
   const { template } = useGlobalSearchParams<{ template?: string }>();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const blurTarget = useRef<ComponentRef<typeof View>>(null);
   const { theme, isDark } = useTheme();
   const { isLoading: settingsLoading } = useSettings();
   const { session, isLoading: authLoading } = useAuth();
@@ -104,46 +107,56 @@ function MainLayout() {
         colors: { ...navigationTheme.colors, background: theme.background },
       }}
     >
-      <View
-        style={[
-          styles.container,
-          {
-            backgroundColor: theme.background,
-            paddingTop: insets.top,
-            paddingBottom: insets.bottom,
-            paddingLeft: insets.left,
-            paddingRight: insets.right,
-          },
-        ]}
-      >
-        <View style={isDrawer ? styles.column : styles.row}>
-          {canUseApp && (
-            <SidebarNavigation
-              activeTab={getActiveTab(pathname)}
-              activeTemplateId={template}
-              onTabChange={(tab) => open(TAB_TO_PATH[tab])}
-              onOpenTemplate={(id) =>
-                open({ pathname: "/templates", params: { template: id } })
-              }
-              isNarrow={isNarrow}
-              isDrawer={isDrawer}
-            />
-          )}
-          <View style={styles.content}>
-            <Stack screenOptions={{ headerShown: false }}>
-              <Stack.Protected guard={canUseApp}>
-                <Stack.Screen name="(tabs)" />
-                <Stack.Screen name="note/[id]" />
-              </Stack.Protected>
-              <Stack.Protected guard={!canUseApp}>
-                <Stack.Screen name="login" />
-              </Stack.Protected>
-              <Stack.Screen name="privacy" />
-              <Stack.Screen name="reset-password" />
-            </Stack>
-          </View>
+      <BlurTargetContext.Provider value={blurTarget}>
+        {/* Ohne diese Farbe würden beim Weichzeichnen im Browser die Ränder
+            weiß durchscheinen */}
+        <View
+          style={[styles.container, { backgroundColor: theme.background }]}
+        >
+          <BlurTargetView ref={blurTarget} style={styles.container}>
+            <View
+              style={[
+                styles.container,
+                {
+                  backgroundColor: theme.background,
+                  paddingTop: insets.top,
+                  paddingBottom: insets.bottom,
+                  paddingLeft: insets.left,
+                  paddingRight: insets.right,
+                },
+              ]}
+            >
+              <View style={isDrawer ? styles.column : styles.row}>
+                {canUseApp && (
+                  <SidebarNavigation
+                    activeTab={getActiveTab(pathname)}
+                    activeTemplateId={template}
+                    onTabChange={(tab) => open(TAB_TO_PATH[tab])}
+                    onOpenTemplate={(id) =>
+                      open({ pathname: "/templates", params: { template: id } })
+                    }
+                    isNarrow={isNarrow}
+                    isDrawer={isDrawer}
+                  />
+                )}
+                <View style={styles.content}>
+                  <Stack screenOptions={{ headerShown: false }}>
+                    <Stack.Protected guard={canUseApp}>
+                      <Stack.Screen name="(tabs)" />
+                      <Stack.Screen name="note/[id]" />
+                    </Stack.Protected>
+                    <Stack.Protected guard={!canUseApp}>
+                      <Stack.Screen name="login" />
+                    </Stack.Protected>
+                    <Stack.Screen name="privacy" />
+                    <Stack.Screen name="reset-password" />
+                  </Stack>
+                </View>
+              </View>
+            </View>
+          </BlurTargetView>
         </View>
-      </View>
+      </BlurTargetContext.Provider>
       <StatusBar style={isDark ? "light" : "dark"} />
     </ThemeProvider>
   );
