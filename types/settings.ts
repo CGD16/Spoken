@@ -15,6 +15,9 @@ export type Template = { id: string; name: string; instruction: string };
 /** Was nach einer Aufnahme passiert; "ask" öffnet die Auswahl */
 export type DefaultMode = "ask" | "original" | Exclude<NoteMode, "custom">;
 
+/** Wann Spoken vor einer Aufnahme fragt: jedes Mal, einmal pro Sitzung oder nie */
+export type MicPermission = "ask" | "session" | "always";
+
 export type Settings = {
   themeName: ThemeName;
   /** null = Systemeinstellung übernehmen */
@@ -23,6 +26,7 @@ export type Settings = {
   dateFormat: DateFormat;
   timeFormat: TimeFormat;
   recordingLanguage: RecordingLanguage;
+  micPermission: MicPermission;
   defaultMode: DefaultMode;
   templates: Template[];
   trashRetention: TrashRetention;

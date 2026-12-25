@@ -89,9 +89,23 @@ export default function SettingsScreen() {
         {t("settings.title")}
       </Text>
 
-      <SettingsSection title={t("settings.recording.title")}>
+      <SettingsSection
+        title={t("settings.recording.title")}
+        hint={t("settings.recording.micHint")}
+      >
         <SelectRow
           icon="mic"
+          label={t("settings.recording.mic")}
+          selected={settings.micPermission}
+          onSelect={(value) => updateSetting("micPermission", value)}
+          options={[
+            { label: t("settings.recording.micAsk"), value: "ask" },
+            { label: t("settings.recording.micSession"), value: "session" },
+            { label: t("settings.recording.micAlways"), value: "always" },
+          ]}
+        />
+        <SelectRow
+          icon="message-circle"
           label={t("settings.recording.language")}
           selected={settings.recordingLanguage}
           onSelect={(value) => updateSetting("recordingLanguage", value)}

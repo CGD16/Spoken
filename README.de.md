@@ -54,8 +54,8 @@ dieser Quelle erlauben. Danach mit E-Mail und Passwort anmelden oder ein Konto e
 - **Eigene Vorlagen:** eigene Anweisungen speichern, z. B. für Einkaufslisten. In der
   Seitenleiste unter „Favoriten“ aufklappen; jede Vorlage zeigt ihre Notizen und
   wandelt neue Aufnahmen dort direkt um.
-- **Einstellungen:** Aufnahmesprache, Standardmodus, Aussehen, Formate, Export
-  (Markdown/Text), Audio nach Umwandlung löschen, Konto.
+- **Einstellungen:** Mikrofon-Erlaubnis, Aufnahmesprache, Standardmodus, Aussehen,
+  Formate, Export (Markdown/Text), Audio nach Umwandlung löschen, Konto.
 
 Abgelaufene Notizen im Papierkorb werden beim Start der App gelöscht, nicht
 automatisch auf dem Server.
@@ -64,8 +64,9 @@ automatisch auf dem Server.
 
 ### Notiz aufnehmen
 
-1. Auf der Seite **Notizen** unten rechts auf das Mikrofon tippen. Beim ersten Mal
-   den Mikrofonzugriff erlauben.
+1. Auf der Seite **Notizen** unten rechts auf das Mikrofon tippen und den
+   Mikrofonzugriff erlauben: immer, für diese Sitzung oder nur dieses Mal. Die Wahl
+   lässt sich unter **Einstellungen → Mikrofon-Erlaubnis** ändern.
 2. Sprechen und zum Beenden noch einmal auf das Mikrofon tippen. Zum Verwerfen das
    Mikrofon während der Aufnahme nach links ziehen und loslassen.
 3. Auswählen, was aus der Aufnahme werden soll, zum Beispiel **To-Do-Liste**. Bei

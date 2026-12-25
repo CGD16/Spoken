@@ -56,8 +56,8 @@ Both versions start in German. To switch, open **Einstellungen → Sprache** and
 - **My templates:** save your own instructions, e.g. for shopping lists. Expand them in
   the sidebar below “Favorites”; each template shows its notes and converts new
   recordings made there right away.
-- **Settings:** recording language, default mode, appearance, formats, export
-  (Markdown/text), deleting audio after converting, account.
+- **Settings:** microphone permission, recording language, default mode, appearance,
+  formats, export (Markdown/text), deleting audio after converting, account.
 
 Expired notes in the trash are deleted when the app starts, not automatically on the
 server.
@@ -66,8 +66,9 @@ server.
 
 ### Record a note
 
-1. On the **Notes** page, tap the microphone at the bottom right. Allow microphone
-   access the first time.
+1. On the **Notes** page, tap the microphone at the bottom right and allow
+   microphone access: always, for this session or only this time. You can change this
+   under **Settings → Microphone permission**.
 2. Speak, then tap the microphone again to stop. To discard the recording, drag the
    microphone to the left while recording and let go.
 3. Choose what the recording should become, for example **To-do list**. For

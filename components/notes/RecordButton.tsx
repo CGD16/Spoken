@@ -20,6 +20,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
+import { useMicConsent } from "@/hooks/useMicConsent";
 import { useTheme } from "@/hooks/useTheme";
 
 export type RecordError = "micPermission" | "micMissing" | "record";
@@ -40,6 +41,8 @@ type Props = {
 export default function RecordButton({ onRecordingComplete, onError }: Props) {
   const { t } = useTranslation();
   const { theme, isDark } = useTheme();
+
+  const { confirm: confirmMic, dialog: micDialog } = useMicConsent();
 
   const audioRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const recorderState = useAudioRecorderState(audioRecorder);
@@ -102,6 +105,7 @@ export default function RecordButton({ onRecordingComplete, onError }: Props) {
 
   const startRecording = () =>
     exclusively(async () => {
+      if (!(await confirmMic())) return;
       setStarting(true);
       try {
         // Im Browser fragt schon prepareToRecordAsync nach dem Mikrofon. Eine
@@ -198,6 +202,7 @@ export default function RecordButton({ onRecordingComplete, onError }: Props) {
 
   return (
     <View style={styles.wrapper}>
+      {micDialog}
       {cancelHintVisible && (
         <View
           style={[

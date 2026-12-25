@@ -7,6 +7,7 @@ export const DEFAULTS: Settings = {
   dateFormat: "DD.MM.YYYY",
   timeFormat: "24h",
   recordingLanguage: "de",
+  micPermission: "ask",
   defaultMode: "ask",
   templates: [],
   trashRetention: "30",
@@ -25,6 +26,7 @@ const ALLOWED: { [K in SimpleKey]: readonly Settings[K][] } = {
   dateFormat: ["DD.MM.YYYY", "YYYY-MM-DD", "MM/DD/YYYY"],
   timeFormat: ["24h", "12h"],
   recordingLanguage: ["de", "en", "auto"],
+  micPermission: ["ask", "session", "always"],
   defaultMode: [
     "ask",
     "original",

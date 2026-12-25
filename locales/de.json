@@ -91,6 +91,14 @@
     "trash": "Papierkorb",
     "settings": "Einstellungen"
   },
+  "mic": {
+    "title": "Darf Spoken dein Mikrofon benutzen?",
+    "hint": "Spoken merkt sich deine Wahl. Du kannst sie in den Einstellungen ändern.",
+    "allowAlways": "Immer erlauben",
+    "allowSession": "Für diese Sitzung erlauben",
+    "allowOnce": "Nur dieses Mal erlauben",
+    "deny": "Nicht erlauben"
+  },
   "recorder": {
     "record": "Aufnehmen",
     "recording": "Aufnahme läuft...",
@@ -136,7 +144,12 @@
       "language": "Aufnahmesprache",
       "auto": "Automatisch erkennen",
       "defaultMode": "Nach der Aufnahme",
-      "ask": "Jedes Mal fragen"
+      "ask": "Jedes Mal fragen",
+      "mic": "Mikrofon-Erlaubnis",
+      "micAsk": "Jedes Mal fragen",
+      "micSession": "Einmal pro Sitzung fragen",
+      "micAlways": "Immer erlauben",
+      "micHint": "Eine Sitzung endet, wenn du die App schließt oder die Seite neu lädst. Dein Browser oder Handy fragt eventuell zusätzlich selbst; das lässt sich nur dort ändern."
     },
     "data": {
       "title": "Daten",

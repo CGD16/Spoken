@@ -91,6 +91,14 @@
     "trash": "Trash",
     "settings": "Settings"
   },
+  "mic": {
+    "title": "May Spoken use your microphone?",
+    "hint": "Spoken remembers your choice. You can change it in the settings.",
+    "allowAlways": "Always allow",
+    "allowSession": "Allow for this session",
+    "allowOnce": "Allow only this time",
+    "deny": "Don't allow"
+  },
   "recorder": {
     "record": "Record",
     "recording": "Recording...",
@@ -136,7 +144,12 @@
       "language": "Recording language",
       "auto": "Detect automatically",
       "defaultMode": "After recording",
-      "ask": "Ask every time"
+      "ask": "Ask every time",
+      "mic": "Microphone permission",
+      "micAsk": "Ask every time",
+      "micSession": "Ask once per session",
+      "micAlways": "Always allow",
+      "micHint": "A session ends when you close the app or reload the page. Your browser or phone may also ask on its own; that can only be changed there."
     },
     "data": {
       "title": "Data",

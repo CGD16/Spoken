@@ -15,6 +15,7 @@ const STORAGE_KEYS: Record<keyof Settings, string> = {
   dateFormat: "@setting_date_format",
   timeFormat: "@setting_time_format",
   recordingLanguage: "@setting_recording_language",
+  micPermission: "@setting_mic_permission",
   defaultMode: "@setting_default_mode",
   templates: "@setting_templates",
   trashRetention: "@setting_trash_retention",
