@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
     maxWidth: 400,
     maxHeight: "90%",
     // Eigene Zeile für das x, damit es nie über dem Inhalt liegt
-    paddingTop: 40,
+    paddingTop: 48,
     borderRadius: 24,
     borderWidth: 1,
     overflow: "hidden",
@@ -174,8 +174,8 @@ const styles = StyleSheet.create({
   },
   close: {
     position: "absolute",
-    top: 4,
-    right: 4,
+    top: 12,
+    right: 12,
     width: 36,
     height: 36,
     alignItems: "center",
